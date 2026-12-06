@@ -32,7 +32,7 @@ export default function ComparisonPage() {
       </nav>
       <h1 className="mb-2 mt-4 font-editorial text-4xl tracking-tight text-emerald-950 sm:text-5xl">Comparar población</h1>
       <p className="mb-6 max-w-prose text-sm text-stone-700">
-        Elige dos comunas o corregimientos de Medellín y un año de la serie DANE–Medellín de 2020.
+        Elige dos o tres comunas o corregimientos de Medellín y un año de la serie DANE–Medellín de 2020.
       </p>
       <Suspense fallback={<p role="status" className="mt-4 text-sm text-stone-700">Cargando comparación…</p>}>
         <PopulationComparison options={options}

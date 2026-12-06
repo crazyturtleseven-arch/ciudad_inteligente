@@ -3,6 +3,7 @@
 ## 6 de diciembre de 2026
 
 - F3-01: la cobertura del mapa identifica la referencia DANE–Medellín del contrato de 2020, enlaza sus metadatos y licencia CC BY-SA 4.0, y aclara que esa fecha no confirma una actualización vigente. La revisión de las capas POT 3/4 no encontró crédito/licencia en los metadatos de capa; la fecha observada en sus registros es de 2014. La alternativa catastral CC BY 4.0 aún carece de vigencia y clasificación institucional verificables. No se añadieron geometrías y F2-03/F3-01 siguen bloqueadas para barrios y veredas.
+- Revalidación territorial en vivo: la ficha distrital de 2023 declara CC BY-SA 4.0, pero ofrece el producto como PDF y no una capa con códigos; CartografiaBase 9 sigue sin licencia/créditos y sus 332 registros no tienen valores en `vigencia_formacion`; el ítem catastral CC BY 4.0 confirma la licencia, no la clasificación ni la vigencia, y conserva la ambigüedad de 79 veredas y el duplicado `9011`. No se digitalizaron, recortaron ni publicaron geometrías. Como mejora funcional dentro de las geografías verificadas, el comparador local permitirá contrastar una tercera comuna/corregimiento con proyecciones y conteos existentes, conservando enlaces compartibles y CSV sin llamadas nuevas a servicios.
 
 ## 3 de diciembre de 2026
 

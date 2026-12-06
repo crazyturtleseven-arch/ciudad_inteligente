@@ -106,6 +106,34 @@ test("compara dos zonas verificadas de forma pública y cambia el año", async (
   await expect(page.getByLabel("Año", { exact: true })).toHaveValue("2018");
 });
 
+test("compara tres zonas verificadas y conserva la tercera en la serie y el CSV", async ({ page }) => {
+  await page.goto("/comparador?zona1=01&zona2=02&anio=2018");
+  await page.getByRole("button", { name: "Agregar tercera zona" }).click();
+  await page.getByLabel("Tercera zona (opcional)").selectOption("50");
+  await expect(page).toHaveURL(/zona3=50/);
+  expect(["zona1", "zona2", "anio", "zona3"].map((key) => new URL(page.url()).searchParams.get(key)))
+    .toEqual(["01", "02", "2018", "50"]);
+
+  const projection = page.getByRole("table", { name: "Habitantes proyectados en 2018" });
+  await expect(projection.getByRole("row")).toHaveCount(4);
+  await expect(projection.getByRole("row", { name: /San Sebastián de Palmitas/ })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("mayor población proyectada");
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Descargar comparación en CSV" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("comparacion-medellin-01-02-50-2018.csv");
+  const csv = await readFile(await download.path(), "utf8");
+  expect(csv).toContain('"San Sebastián de Palmitas","Habitantes proyectados"');
+
+  await page.getByText("Ver serie anual completa", { exact: true }).click();
+  const history = page.getByRole("table", { name: "Serie anual de habitantes proyectados" });
+  await expect(history.getByRole("columnheader", { name: "San Sebastián de Palmitas" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Tercera zona (opcional)")).toHaveValue("50");
+});
+
 test("restaura una comparación compartida y guarda los cambios en su URL", async ({ page }) => {
   await page.goto("/comparador?zona1=50&zona2=02&anio=2018");
   await expect(page.getByLabel("Primera zona")).toHaveValue("50");
