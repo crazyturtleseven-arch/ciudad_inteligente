@@ -10,8 +10,8 @@ test("descarga el IPC por ciudad como CSV", async ({ page, request }) => {
   expect(response.headers()["content-disposition"]).toContain("ipc-colombia.csv");
   const rows = (await response.text()).trim().split("\r\n");
   expect(rows).toHaveLength(25);
-  expect(rows).toContain('"Medellín";noviembre de 2026;7,17;7,11');
-  expect(rows).toContain('"Nacional";noviembre de 2026;6,62;6,30');
+  expect(rows).toContain('"Medellín";noviembre de 2026;7,17;7,11;0,06');
+  expect(rows).toContain('"Nacional";noviembre de 2026;6,62;6,30;0,32');
 });
 
 test("abre el dato de Medellín desde el filtro de precios", async ({ page }) => {
@@ -79,7 +79,8 @@ test("estima y limpia un presupuesto mensual", async ({ page }) => {
   await page.getByRole("link", { name: "Costo de vida", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Costo de vida en Colombia" })).toBeVisible();
   const ipc = page.getByRole("table", { name: "Variación anual del IPC por ciudad", exact: true });
-  await expect(ipc.getByRole("row", { name: /Medellín/ }).getByRole("cell")).toHaveText(["7,11 %", "7,17 %"]);
+  await expect(ipc.getByRole("row", { name: /Medellín/ }).getByRole("cell")).toHaveText(["7,11 %", "7,17 %", "+0,06"]);
+  await expect(ipc.getByRole("row", { name: "Nacional", exact: false }).getByRole("cell")).toHaveText(["6,30 %", "6,62 %", "+0,32"]);
   await expect(ipc.getByRole("row", { name: /Medellín/ })).toContainText("7,17 %");
   await expect(ipc.getByRole("row", { name: /Bogotá/ })).toContainText("6,35 %");
   await expect(ipc.getByRole("row", { name: /Pereira/ })).toContainText("7,26 %");
