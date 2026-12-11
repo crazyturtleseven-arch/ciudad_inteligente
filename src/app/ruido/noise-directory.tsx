@@ -52,6 +52,7 @@ function comparisonCsv(rows: NoiseRow[]) {
 
 export function NoiseDirectory() {
   const searchInput = useRef<HTMLInputElement>(null);
+  const comparisonTitle = useRef<HTMLHeadingElement>(null);
   const [query, setQuery] = useState("");
   const [pageIndex, setPageIndex] = useState(0);
   const params = useSearchParams();
@@ -79,7 +80,7 @@ export function NoiseDirectory() {
     <section aria-label="Indicadores por barrio" className="mt-6 rounded-2xl border border-stone-200 bg-white p-4 sm:p-6">
       {comparison.length > 0 && (
         <section aria-labelledby="noise-comparison-title" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 sm:p-4">
-          <h2 id="noise-comparison-title" className="font-semibold text-emerald-950">Comparación de ruido</h2>
+          <h2 ref={comparisonTitle} id="noise-comparison-title" tabIndex={-1} className="font-semibold text-emerald-950">Comparación de ruido</h2>
           {comparison.length === 1 && <p className="mt-1 text-sm text-stone-700">Busca y agrega otro barrio para comparar.</p>}
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {comparison.map((row) => (
@@ -159,7 +160,12 @@ export function NoiseDirectory() {
                     <button type="button" disabled={selected || comparison.length === 2}
                       aria-label={"Agregar " + name + (repeatedNames.has(name) ? " (PDF pág. " + page + ")" : "") + " a la comparación"}
                       className="mt-1 block text-xs font-normal text-emerald-800 underline disabled:text-stone-600 disabled:no-underline"
-                      onClick={() => updateComparison([...comparison, row])}>{selected ? "En comparación" : "Comparar"}</button>
+                      onClick={() => {
+                        const next = [...comparison, row];
+                        updateComparison(next);
+                        if (next.length === 1) searchInput.current?.focus();
+                        else comparisonTitle.current?.focus();
+                      }}>{selected ? "En comparación" : "Comparar"}</button>
                   </th>
                   <td className="px-2 py-2 text-right tabular-nums">{showLevel(day)}</td>
                   <td className="px-2 py-2 text-right tabular-nums">{showLevel(night)}</td>
