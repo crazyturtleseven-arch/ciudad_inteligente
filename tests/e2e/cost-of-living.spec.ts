@@ -10,8 +10,8 @@ test("descarga el IPC por ciudad como CSV", async ({ page, request }) => {
   expect(response.headers()["content-disposition"]).toContain("ipc-colombia.csv");
   const rows = (await response.text()).trim().split("\r\n");
   expect(rows).toHaveLength(25);
-  expect(rows).toContain('"Medellín";octubre de 2026;7,11');
-  expect(rows).toContain('"Nacional";octubre de 2026;6,30');
+  expect(rows).toContain('"Medellín";noviembre de 2026;7,17');
+  expect(rows).toContain('"Nacional";noviembre de 2026;6,62');
 });
 
 test("abre el dato de Medellín desde el filtro de precios", async ({ page }) => {
@@ -19,23 +19,23 @@ test("abre el dato de Medellín desde el filtro de precios", async ({ page }) =>
   await page.getByRole("combobox", { name: "Indicador disponible" }).selectOption("prices");
   await page.getByRole("link", { name: /Medellín.*Precios/ }).click();
   await expect(page).toHaveURL(/\/costo-de-vida#ipc-medellin$/);
-  await expect(page.getByRole("row", { name: /Medellín/ })).toContainText("7,11 %");
+  await expect(page.getByRole("row", { name: /Medellín/ })).toContainText("7,17 %");
 });
 
 test("abre la ficha de Pereira desde la tabla del IPC", async ({ page }) => {
   await page.goto("/costo-de-vida#precios");
   await page.getByRole("link", { name: "Pereira", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Mapa de Pereira" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Precios y presupuesto" })).toContainText(/6,82\s*%/);
+  await expect(page.getByRole("region", { name: "Precios y presupuesto" })).toContainText(/7,26\s*%/);
   await expect(page.getByRole("link", { name: "Datos abiertos de Pereira" })).toBeVisible();
 });
 
 test("muestra la variación local de precios y abre la calculadora desde el mapa de Bogotá", async ({ page }) => {
   await page.goto("/ciudades/bogota");
   const prices = page.getByRole("region", { name: "Precios y presupuesto" });
-  await expect(prices).toContainText(/5,89\s*% de variación anual del IPC en Bogotá/);
-  await expect(prices).toContainText("IPC nacional del mismo periodo: 6,30 %");
-  await expect(prices).toContainText("La variación de la ciudad fue 0,41 puntos porcentuales menor.");
+  await expect(prices).toContainText(/6,35\s*% de variación anual del IPC en Bogotá/);
+  await expect(prices).toContainText("IPC nacional del mismo periodo: 6,62 %");
+  await expect(prices).toContainText("La variación de la ciudad fue 0,27 puntos porcentuales menor.");
   await prices.getByRole("link", { name: "Calcular mi presupuesto" }).click();
   await expect(page).toHaveURL(/\/costo-de-vida#monthly-budget$/);
   await expect(page.getByRole("heading", { name: "Presupuesto mensual" })).toBeVisible();
@@ -77,11 +77,11 @@ test("estima y limpia un presupuesto mensual", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Costo de vida", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Costo de vida en Colombia" })).toBeVisible();
-  const ipc = page.getByRole("table", { name: "Variación anual del IPC · octubre de 2026" });
-  await expect(ipc.getByRole("row", { name: /Medellín/ })).toContainText("7,11 %");
-  await expect(ipc.getByRole("row", { name: /Bogotá/ })).toContainText("5,89 %");
-  await expect(ipc.getByRole("row", { name: /Pereira/ })).toContainText("6,82 %");
-  await expect(ipc.getByRole("row", { name: /Otras áreas urbanas/ })).toContainText("6,05 %");
+  const ipc = page.getByRole("table", { name: "Variación anual del IPC · noviembre de 2026" });
+  await expect(ipc.getByRole("row", { name: /Medellín/ })).toContainText("7,17 %");
+  await expect(ipc.getByRole("row", { name: /Bogotá/ })).toContainText("6,35 %");
+  await expect(ipc.getByRole("row", { name: /Pereira/ })).toContainText("7,26 %");
+  await expect(ipc.getByRole("row", { name: /Otras áreas urbanas/ })).toContainText("6,26 %");
   await page.getByRole("spinbutton", { name: "Arriendo o cuota de vivienda" }).fill("900000");
   await page.getByRole("spinbutton", { name: "Transporte" }).fill("100000");
   await expect(page.getByRole("status")).toContainText("$ 1.000.000 COP");

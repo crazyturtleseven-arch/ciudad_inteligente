@@ -51,7 +51,7 @@ test("el catálogo público explica la cobertura y no afirma licencias pendiente
   await expect(page.getByRole("article", { name: "Exposición urbana al ruido en el Valle de Aburrá" })
     .getByRole("link", { name: "Abrir fuente de Exposición urbana al ruido en el Valle de Aburrá en una pestaña nueva" }))
     .toHaveAttribute("href", /portalarea\.metropol\.gov\.co\/.*Mapa%202022\.pdf$/);
-  await expect(page.getByRole("article", { name: "Variación anual del IPC por ciudad" })).toContainText("octubre de 2026");
+  await expect(page.getByRole("article", { name: "Variación anual del IPC por ciudad" })).toContainText("noviembre de 2026");
   await expect(page.getByRole("link", { name: /^Licencia CC BY-SA 4\.0 de / }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "ODbL 1.0" }).first()).toBeVisible();
   for (const name of ["Ruido por barrios de Medellín", "Variación anual del IPC por ciudad"]) {
