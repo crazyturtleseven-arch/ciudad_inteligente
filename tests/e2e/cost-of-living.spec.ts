@@ -37,6 +37,9 @@ test("muestra la variación local de precios y abre la calculadora desde el mapa
   await expect(prices).toContainText("IPC nacional del mismo periodo: 6,62 %");
   await expect(prices).toContainText("La variación de la ciudad fue 0,27 puntos porcentuales menor.");
   await expect(prices).toContainText("En octubre de 2026, la variación anual en Bogotá fue de 5,89 %.");
+  await expect(prices).toContainText("Entre ambos cortes, la tasa anual subió 0,46 puntos porcentuales.");
+  await expect(prices.getByRole("link", { name: "Comparar el IPC de otras ciudades" }))
+    .toHaveAttribute("href", "/costo-de-vida#ipc-bogota");
   await prices.getByRole("link", { name: "Calcular mi presupuesto" }).click();
   await expect(page).toHaveURL(/\/costo-de-vida#monthly-budget$/);
   await expect(page.getByRole("heading", { name: "Presupuesto mensual" })).toBeVisible();

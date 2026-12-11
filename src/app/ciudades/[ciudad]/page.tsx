@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { additionalCities } from "@/config/cities";
-import { cityInflation } from "@/data/city-inflation";
+import { annualIpcDifference, cityInflation } from "@/data/city-inflation";
 import { urbanNoiseExposure } from "@/data/aburra-noise-2022";
 import { aburraNoiseReportUrl } from "@/config/noise";
 import { bogotaTransitSource } from "@/config/bogota-transit";
@@ -33,7 +33,8 @@ export default async function CityPage({ params }: CityPageProps) {
   const air = airQualityObservations[city.slug];
   const noise = Object.entries(urbanNoiseExposure).find(([slug]) => slug === city.slug)?.[1];
   const inflation = cityInflation.cities.find(({ slug }) => slug === city.slug);
-  const nationalGap = inflation ? Math.round((inflation.annual - cityInflation.national) * 100) / 100 : 0;
+  const nationalGap = inflation ? annualIpcDifference(inflation.annual, cityInflation.national) : 0;
+  const periodChange = inflation ? annualIpcDifference(inflation.annual, inflation.previousAnnual) : 0;
   const annualPercent = inflation && new Intl.NumberFormat("es-CO", {
     style: "percent",
     minimumFractionDigits: 2,
@@ -73,10 +74,12 @@ export default async function CityPage({ params }: CityPageProps) {
           <p className="mt-1 text-sm text-stone-600">El DANE compara los precios de su canasta con los del mismo mes del año anterior.</p>
           <p className="mt-1 text-sm text-stone-800">
             En {cityInflation.previousPeriod}, la variación anual en {city.name} fue de <strong className="tabular-nums">{ipcDecimal.format(inflation.previousAnnual)} %</strong>.
+            {" "}{periodChange === 0 ? "La tasa anual se mantuvo entre ambos cortes." :
+              `Entre ambos cortes, la tasa anual ${periodChange > 0 ? "subió" : "bajó"} ${ipcDecimal.format(Math.abs(periodChange))} puntos porcentuales.`}
           </p>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-emerald-950">
             <Link href="/costo-de-vida#monthly-budget" prefetch={false} className="underline underline-offset-4">Calcular mi presupuesto</Link>
-            <Link href="/costo-de-vida#precios" prefetch={false} className="underline underline-offset-4">Comparar el IPC de otras ciudades</Link>
+            <Link href={`/costo-de-vida#ipc-${city.slug}`} prefetch={false} className="underline underline-offset-4">Comparar el IPC de otras ciudades</Link>
           </div>
         </section>
       )}
