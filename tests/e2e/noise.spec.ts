@@ -19,10 +19,12 @@ test("comparte la comparación de dos barrios y la recupera al abrir el enlace",
   await page.goto("/ruido");
   const search = page.getByRole("searchbox", { name: "Buscar barrio" });
   await search.fill("Andalucía");
-  await page.getByRole("button", { name: "Agregar Andalucía a la comparación" }).click();
+  await page.getByRole("button", { name: "Agregar Andalucía a la comparación" }).press("Enter");
+  await expect(search).toBeFocused();
   await search.fill("Ocho de Marzo");
-  await page.getByRole("button", { name: "Agregar Ocho de Marzo a la comparación" }).click();
+  await page.getByRole("button", { name: "Agregar Ocho de Marzo a la comparación" }).press("Enter");
   const comparison = page.getByRole("region", { name: "Comparación de ruido" });
+  await expect(comparison.getByRole("heading", { name: "Comparación de ruido" })).toBeFocused();
   await expect(comparison).toContainText("57,31 dB(A)");
   await expect(comparison).toContainText("54,07 dB(A)");
   const downloadLink = comparison.getByRole("link", { name: "Descargar comparación de barrios en CSV" });
