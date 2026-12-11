@@ -32,6 +32,10 @@ test("abre la ficha de Pereira desde la tabla del IPC", async ({ page }) => {
 
 test("muestra la variación local de precios y abre la calculadora desde el mapa de Bogotá", async ({ page }) => {
   await page.goto("/ciudades/bogota");
+  const indicators = page.getByRole("navigation", { name: "Indicadores de la ciudad" });
+  await indicators.getByRole("link", { name: "Precios y presupuesto" }).press("Enter");
+  await expect(page).toHaveURL(/\/ciudades\/bogota#local-prices$/);
+  await expect(page.getByRole("heading", { name: "Precios y presupuesto" })).toBeFocused();
   const prices = page.getByRole("region", { name: "Precios y presupuesto" });
   await expect(prices).toContainText(/6,35\s*% de variación anual del IPC en Bogotá/);
   await expect(prices).toContainText("IPC nacional del mismo periodo: 6,62 %");
