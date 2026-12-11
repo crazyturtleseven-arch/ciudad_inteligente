@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { bogotaNoiseAnchor } from "@/config/noise";
 import { buildPublicCatalog, type PublicCatalogItem } from "@/lib/public-catalog";
 
 export const dynamic = "force-static";
@@ -16,7 +17,7 @@ const consultations = {
     { href: "/ciudades/envigado#local-air", label: "Consultar el aire en Envigado" },
     { href: "/ciudades/itagui#local-air", label: "Consultar el aire en Itagüí" },
   ],
-  "bogota-noise": [{ href: "/ciudades/bogota", label: "Consultar el mapa de ruido de Bogotá" }],
+  "bogota-noise": [{ href: `/ciudades/bogota#${bogotaNoiseAnchor}`, label: "Consultar el mapa de ruido de Bogotá" }],
   "bogota-transit": [{ href: "/ciudades/bogota", label: "Consultar estaciones en el mapa de Bogotá" }],
 } satisfies Record<PublicCatalogItem["id"], { href: string; label: string }[]>;
 
