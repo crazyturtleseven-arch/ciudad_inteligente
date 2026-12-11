@@ -45,12 +45,18 @@ export default async function CityPage({ params }: CityPageProps) {
     <main className="mx-auto max-w-6xl px-5 py-8 sm:px-9">
       <Link href="/ciudades" className="text-sm font-semibold text-emerald-950 underline underline-offset-4">Ciudades de Colombia</Link>
       <h1 className="mt-4 font-editorial text-4xl tracking-tight text-emerald-950 sm:text-5xl">Mapa de {city.name}</h1>
+      <nav aria-label="Indicadores de la ciudad" className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-emerald-950">
+        {noise && <a href="#local-noise" className="underline underline-offset-4">Ruido ambiental</a>}
+        {inflation && <a href="#local-prices" className="underline underline-offset-4">Precios y presupuesto</a>}
+        {air && <a href="#local-air" className="underline underline-offset-4">Calidad del aire</a>}
+        <a href="#city-coverage" className="underline underline-offset-4">Datos disponibles</a>
+      </nav>
       <Suspense fallback={<p className="mt-6 h-[55vh] min-h-80 rounded-2xl bg-stone-200 p-4 text-sm">Cargando mapa…</p>}>
         <CityMapPanel name={city.name} center={city.center} noiseEnabled={city.slug === "bogota"} stationCount={city.slug === "bogota" ? bogotaStations.length : undefined} />
       </Suspense>
       {noise && (
         <section aria-labelledby="local-noise" className="mt-5 border-t border-stone-300 pt-4">
-          <h2 id="local-noise" className="font-editorial text-2xl text-emerald-950">Exposición al ruido en 2022</h2>
+          <h2 id="local-noise" tabIndex={-1} className="scroll-mt-4 font-editorial text-2xl text-emerald-950">Exposición al ruido en 2022</h2>
           <p className="mt-2 text-sm text-stone-800">Porcentaje estimado de habitantes de la cabecera urbana expuestos por encima del valor de referencia de cada periodo.</p>
           <ul className="mt-2 space-y-1 text-sm text-stone-800">
             <li>Día · <strong>{noise.daytime} %</strong> por encima de 65 dB(A)</li>
@@ -62,7 +68,7 @@ export default async function CityPage({ params }: CityPageProps) {
       )}
       {inflation && (
         <section aria-labelledby="local-prices" className="mt-5 border-t border-stone-300 pt-4">
-          <h2 id="local-prices" className="font-editorial text-2xl text-emerald-950">Precios y presupuesto</h2>
+          <h2 id="local-prices" tabIndex={-1} className="scroll-mt-4 font-editorial text-2xl text-emerald-950">Precios y presupuesto</h2>
           <p className="mt-2 text-sm text-stone-800">
             <strong className="tabular-nums">{annualPercent}</strong> de variación anual del IPC en {city.name} · {cityInflation.period}.
           </p>
@@ -85,14 +91,14 @@ export default async function CityPage({ params }: CityPageProps) {
       )}
       {air && (
         <section aria-labelledby="local-air" className="mt-5 border-t border-stone-300 pt-4">
-          <h2 id="local-air" className="font-editorial text-2xl text-emerald-950">Calidad del aire en 2025</h2>
+          <h2 id="local-air" tabIndex={-1} className="scroll-mt-4 font-editorial text-2xl text-emerald-950">Calidad del aire en 2025</h2>
           <p className="mt-2 max-w-prose text-sm text-stone-800">{air}</p>
           <p className="mt-1 text-sm text-stone-600">PM2,5 son partículas finas. La comparación corresponde a estaciones de monitoreo.</p>
           <a href={airQualityReportUrl} className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">Informe anual 2025 del Área Metropolitana · figura 70</a>
         </section>
       )}
       <section aria-labelledby="city-coverage" className="mt-5">
-        <h2 id="city-coverage" className="font-editorial text-2xl text-emerald-950">Datos disponibles</h2>
+        <h2 id="city-coverage" tabIndex={-1} className="scroll-mt-4 font-editorial text-2xl text-emerald-950">Datos disponibles</h2>
         <ul className="mt-2 space-y-1 text-sm text-stone-700">
           <li>Ruido ambiental: {city.slug === "bogota"
             ? "consulta un punto en el mapa y elige horario diurno o nocturno."
