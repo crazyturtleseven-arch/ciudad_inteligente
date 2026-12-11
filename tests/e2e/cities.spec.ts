@@ -61,7 +61,7 @@ test("abre la ficha de Cúcuta desde su departamento", async ({ page }) => {
   await page.getByRole("region", { name: "Norte de Santander", exact: true })
     .getByRole("link", { name: /Cúcuta/ }).click();
   await expect(page.getByRole("heading", { name: "Mapa de Cúcuta" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Precios y presupuesto" })).toContainText(/6,28\s*%/);
+  await expect(page.getByRole("region", { name: "Precios y presupuesto" })).toContainText(/6,42\s*%/);
   await expect(page.getByRole("region", { name: "Datos disponibles" })).toContainText("Ruido ambiental: pendiente de incorporar para esta ciudad.");
   await expect(page.getByRole("link", { name: "Datos abiertos de Cúcuta" }))
     .toHaveAttribute("href", "https://ide.cucuta.gov.co/ideep_datos_abiertos/");

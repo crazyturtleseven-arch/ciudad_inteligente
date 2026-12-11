@@ -27,7 +27,7 @@ it("describe los conjuntos públicos disponibles sin credenciales ni Neon", () =
   expect(catalog.datasets.find((item) => item.id === "amenities")?.records).toBe(474);
   expect(catalog.datasets.find((item) => item.id === "city-ipc")).toMatchObject({
     records: 24,
-    sourcePeriod: "octubre de 2026",
+    sourcePeriod: "noviembre de 2026",
     licenseUrl: null,
   });
   expect(catalog.datasets.find((item) => item.id === "medellin-noise")?.licenseUrl).toBeNull();
