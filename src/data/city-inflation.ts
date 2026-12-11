@@ -1,3 +1,7 @@
+export function annualIpcDifference(current: number, previous: number) {
+  return Math.round((current - previous) * 100) / 100;
+}
+
 // Anexo DANE «Variación anual del IPC en 2026, según ciudades», columnas Octubre y Noviembre.
 export const cityInflation = {
   period: "noviembre de 2026",

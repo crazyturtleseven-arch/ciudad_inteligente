@@ -1,12 +1,21 @@
 import Link from "next/link";
-import { cityInflation } from "@/data/city-inflation";
+import { annualIpcDifference, cityInflation } from "@/data/city-inflation";
 import { additionalCities } from "@/config/cities";
 import { MonthlyBudget } from "./monthly-budget";
 
 export const metadata = { title: "Costo de vida y precios en Colombia" };
 export const dynamic = "force-static";
 const decimal = new Intl.NumberFormat("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const signedDecimal = new Intl.NumberFormat("es-CO", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  signDisplay: "exceptZero",
+});
 const cityMapSlugs = new Set<string>(additionalCities.map(({ slug }) => slug));
+
+function annualChange(current: number, previous: number) {
+  return signedDecimal.format(annualIpcDifference(current, previous));
+}
 
 export default function CostOfLivingPage() {
   return (
@@ -20,6 +29,9 @@ export default function CostOfLivingPage() {
         <p className="mt-2 max-w-prose text-sm text-stone-700">
           El IPC muestra cuánto cambiaron los precios de la canasta del DANE frente al mismo mes del año anterior. Para comparar cuánto cuesta vivir en dos ciudades, usa precios de arriendo y otros gastos de cada lugar.
         </p>
+        <p className="mt-2 max-w-prose text-sm text-stone-700">
+          La diferencia en puntos porcentuales (p. p.) compara las dos tasas anuales.
+        </p>
         <table className="mt-3 w-full max-w-xl text-sm">
           <caption className="py-2 text-left font-semibold text-emerald-950">Variación anual del IPC por ciudad</caption>
           <thead className="border-b border-stone-300">
@@ -27,6 +39,7 @@ export default function CostOfLivingPage() {
               <th scope="col" className="py-2 text-left">Ciudad</th>
               <th scope="col" className="py-2 text-right">{cityInflation.previousPeriod}</th>
               <th scope="col" className="py-2 text-right">{cityInflation.period}</th>
+              <th scope="col" className="py-2 pl-2 text-right">Diferencia (p. p.)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-200">
@@ -37,6 +50,7 @@ export default function CostOfLivingPage() {
                 </th>
                 <td className="py-2 text-right tabular-nums">{decimal.format(previousAnnual)} %</td>
                 <td className="py-2 text-right tabular-nums">{decimal.format(annual)} %</td>
+                <td className="py-2 pl-2 text-right tabular-nums">{annualChange(annual, previousAnnual)}</td>
               </tr>
             ))}
           </tbody>
@@ -45,11 +59,13 @@ export default function CostOfLivingPage() {
               <th scope="row" className="py-2 text-left font-medium">Otras áreas urbanas (agrupadas)</th>
               <td className="py-2 text-right tabular-nums">{decimal.format(cityInflation.previousOtherUrbanAreas)} %</td>
               <td className="py-2 text-right tabular-nums">{decimal.format(cityInflation.otherUrbanAreas)} %</td>
+              <td className="py-2 pl-2 text-right tabular-nums">{annualChange(cityInflation.otherUrbanAreas, cityInflation.previousOtherUrbanAreas)}</td>
             </tr>
             <tr>
               <th scope="row" className="py-2 text-left">Nacional</th>
               <td className="py-2 text-right font-semibold tabular-nums">{decimal.format(cityInflation.previousNational)} %</td>
               <td className="py-2 text-right font-semibold tabular-nums">{decimal.format(cityInflation.national)} %</td>
+              <td className="py-2 pl-2 text-right font-semibold tabular-nums">{annualChange(cityInflation.national, cityInflation.previousNational)}</td>
             </tr>
           </tfoot>
         </table>
