@@ -1,5 +1,9 @@
 # Progreso
 
+## 10 de diciembre de 2026
+
+- F9-01: el foco del teclado pasa al selector al añadir la tercera zona del comparador y vuelve al botón que la añadió al quitarla. La prueba de navegador activa ambos controles con Enter y verifica el foco resultante. `npm ci --prefer-offline --no-audit --fetch-retries=0 --fetch-timeout=30000 --verbose` no avanzó durante más de 22 minutos y se detuvo; para validar se reutilizó una instalación completa de un worktree hermano con el mismo origen, lockfile, versión de Node y versiones de paquetes, sin cambiar manifests ni lockfile. Pasaron `npm run typecheck`, ESLint focalizado, `npm run build` y la prueba E2E focalizada.
+
 ## 7 de diciembre de 2026
 
 - F9-01: las filas del comparador enlazan a fichas del mapa sin precargar cada destino; la ficha se solicita al elegir una zona. Se añadió una prueba de Playwright para comprobar que no haya precarga y que el enlace siga abriendo la ficha. `npm ci --prefer-offline --no-audit --fetch-retries=0 --fetch-timeout=30000 --verbose` terminó correctamente sin cambiar el lockfile. El intento con revalidación normal mostró respuestas del registry de 30–55 s y se detuvo tras más de 12 minutos; la instalación desde la caché tomó unos 11 minutos. Pasaron `npm run lint`, `npm run typecheck`, `npm run build`, ESLint focalizado y la prueba E2E focalizada.

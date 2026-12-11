@@ -26,7 +26,7 @@ npm run test:e2e
 ```
 
 Playwright arranca la compilación de producción en el puerto local 3190. En Linux CI se instalan también las dependencias de Chromium con `--with-deps`.
-Las pruebas de navegador cubren la navegación por teclado, el indicador de foco visible, la cancelación con Escape de la selección de puntos y los controles de zoom en español de ambos mapas.
+Las pruebas de navegador cubren la navegación por teclado, el indicador de foco visible, la cancelación con Escape de la selección de puntos, el foco al añadir o quitar una zona del comparador y los controles de zoom en español de ambos mapas.
 `check:static-routes` comprueba después del build que las páginas públicas, las fichas de ciudad, el inventario JSON y las descargas CSV de IPC y ruido municipal siguen prerenderizándose como contenido estático.
 El directorio de zonas aplaza la precarga de cada ficha del mapa hasta que se selecciona una zona.
 

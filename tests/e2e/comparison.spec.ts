@@ -179,6 +179,19 @@ test("compara tres zonas verificadas y conserva la tercera en la serie y el CSV"
   await expect(page.getByLabel("Tercera zona (opcional)")).toHaveValue("50");
 });
 
+test("mueve el foco al añadir o quitar la tercera zona con teclado", async ({ page }) => {
+  await page.goto("/comparador");
+  const addThird = page.getByRole("button", { name: "Agregar tercera zona" });
+  await addThird.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Tercera zona (opcional)")).toBeFocused();
+
+  const removeThird = page.getByRole("button", { name: "Quitar zona" });
+  await removeThird.focus();
+  await page.keyboard.press("Enter");
+  await expect(addThird).toBeFocused();
+});
+
 test("restaura una comparación compartida y guarda los cambios en su URL", async ({ page }) => {
   await page.goto("/comparador?zona1=50&zona2=02&anio=2018");
   await expect(page.getByLabel("Primera zona")).toHaveValue("50");

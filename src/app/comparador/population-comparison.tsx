@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState, type Ref } from "react";
 import { useSearchParams } from "next/navigation";
 import { CopyPageLink } from "@/components/copy-page-link";
 import { formatColombianNumber } from "@/config/project";
@@ -128,15 +128,15 @@ function PopulationSeriesChart({ zones, year, onYearChange }: {
 }
 const selectClass = "mt-2 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm";
 
-function TerritorySelect({ label, value, other, options, onChange, optional = false }: {
+function TerritorySelect({ label, value, other, options, onChange, optional = false, selectRef }: {
   label: string; value: string; other: string[]; options: PopulationOption[];
-  onChange: (code: string) => void; optional?: boolean;
+  onChange: (code: string) => void; optional?: boolean; selectRef?: Ref<HTMLSelectElement>;
 }) {
   const id = useId();
   return (
     <div>
       <label htmlFor={id} className="text-sm font-semibold">{label}</label>
-      <select id={id} className={selectClass} value={value} onChange={(event) => onChange(event.target.value)}>
+      <select id={id} ref={selectRef} className={selectClass} value={value} onChange={(event) => onChange(event.target.value)}>
         {optional && <option value="">Elige una tercera zona</option>}
         {(["comuna", "corregimiento"] as const).map((kind) => (
           <optgroup key={kind} label={kind === "comuna" ? "Comunas" : "Corregimientos"}>
@@ -160,8 +160,18 @@ export function PopulationComparison({ options, transportDate, amenitiesDate }: 
   const params = useSearchParams();
   const [selection, setSelection] = useState(() => resolveComparisonSelection(params, options.map(({ code }) => code)));
   const [showThird, setShowThird] = useState(() => selection.thirdCode !== "");
+  const thirdSelectRef = useRef<HTMLSelectElement>(null);
+  const addThirdButtonRef = useRef<HTMLButtonElement>(null);
+  const focusAfterThirdToggle = useRef<"select" | "button" | null>(null);
   const { firstCode, secondCode, thirdCode, year, showRates } = selection;
   const selectedCodes = [firstCode, secondCode, ...(thirdCode ? [thirdCode] : [])];
+
+  useEffect(() => {
+    const target = focusAfterThirdToggle.current;
+    if (target === "select" && showThird) thirdSelectRef.current?.focus();
+    if (target === "button" && !showThird) addThirdButtonRef.current?.focus();
+    focusAfterThirdToggle.current = null;
+  }, [showThird]);
 
   function updateSelection(change: Partial<Selection>) {
     const next = { ...selection, ...change };
@@ -232,9 +242,14 @@ export function PopulationComparison({ options, transportDate, amenitiesDate }: 
             <div className="min-w-0 flex-1">
               <TerritorySelect label="Tercera zona (opcional)" value={thirdCode}
                 other={[firstCode, secondCode]} options={options} optional
+                selectRef={thirdSelectRef}
                 onChange={(code) => updateSelection({ thirdCode: code })} />
             </div>
-            <button type="button" onClick={() => { updateSelection({ thirdCode: "" }); setShowThird(false); }}
+            <button type="button" onClick={() => {
+              focusAfterThirdToggle.current = "button";
+              updateSelection({ thirdCode: "" });
+              setShowThird(false);
+            }}
               className="rounded-lg border border-stone-300 px-3 py-2.5 text-sm text-stone-800">
               Quitar zona
             </button>
@@ -242,7 +257,10 @@ export function PopulationComparison({ options, transportDate, amenitiesDate }: 
         )}
       </div>
       {!showThird && (
-        <button type="button" onClick={() => setShowThird(true)}
+        <button ref={addThirdButtonRef} type="button" onClick={() => {
+          focusAfterThirdToggle.current = "select";
+          setShowThird(true);
+        }}
           className="mt-4 rounded-lg border border-emerald-800 px-3 py-2 text-sm font-medium text-emerald-900">
           Agregar tercera zona
         </button>
