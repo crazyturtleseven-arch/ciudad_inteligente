@@ -10,8 +10,8 @@ test("descarga el IPC por ciudad como CSV", async ({ page, request }) => {
   expect(response.headers()["content-disposition"]).toContain("ipc-colombia.csv");
   const rows = (await response.text()).trim().split("\r\n");
   expect(rows).toHaveLength(25);
-  expect(rows).toContain('"Medellín";noviembre de 2026;7,17');
-  expect(rows).toContain('"Nacional";noviembre de 2026;6,62');
+  expect(rows).toContain('"Medellín";noviembre de 2026;7,17;7,11');
+  expect(rows).toContain('"Nacional";noviembre de 2026;6,62;6,30');
 });
 
 test("abre el dato de Medellín desde el filtro de precios", async ({ page }) => {
@@ -36,6 +36,7 @@ test("muestra la variación local de precios y abre la calculadora desde el mapa
   await expect(prices).toContainText(/6,35\s*% de variación anual del IPC en Bogotá/);
   await expect(prices).toContainText("IPC nacional del mismo periodo: 6,62 %");
   await expect(prices).toContainText("La variación de la ciudad fue 0,27 puntos porcentuales menor.");
+  await expect(prices).toContainText("En octubre de 2026, la variación anual en Bogotá fue de 5,89 %.");
   await prices.getByRole("link", { name: "Calcular mi presupuesto" }).click();
   await expect(page).toHaveURL(/\/costo-de-vida#monthly-budget$/);
   await expect(page.getByRole("heading", { name: "Presupuesto mensual" })).toBeVisible();
@@ -77,7 +78,8 @@ test("estima y limpia un presupuesto mensual", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Costo de vida", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Costo de vida en Colombia" })).toBeVisible();
-  const ipc = page.getByRole("table", { name: "Variación anual del IPC · noviembre de 2026" });
+  const ipc = page.getByRole("table", { name: "Variación anual del IPC por ciudad", exact: true });
+  await expect(ipc.getByRole("row", { name: /Medellín/ }).getByRole("cell")).toHaveText(["7,11 %", "7,17 %"]);
   await expect(ipc.getByRole("row", { name: /Medellín/ })).toContainText("7,17 %");
   await expect(ipc.getByRole("row", { name: /Bogotá/ })).toContainText("6,35 %");
   await expect(ipc.getByRole("row", { name: /Pereira/ })).toContainText("7,26 %");
