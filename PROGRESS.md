@@ -1,5 +1,9 @@
 # Progreso
 
+## 11 de diciembre de 2026
+
+- F9-01: al retirar un barrio de la comparación de ruido, el foco vuelve al buscador. Playwright cubre la retirada con Enter y la selección posterior de otro barrio.
+
 ## 10 de diciembre de 2026
 
 - F9-01: el foco del teclado pasa al selector al añadir la tercera zona del comparador y vuelve al botón que la añadió al quitarla. La prueba de navegador activa ambos controles con Enter y verifica el foco resultante. `npm ci --prefer-offline --no-audit --fetch-retries=0 --fetch-timeout=30000 --verbose` no avanzó durante más de 22 minutos y se detuvo; para validar se reutilizó una instalación completa de un worktree hermano con el mismo origen, lockfile, versión de Node y versiones de paquetes, sin cambiar manifests ni lockfile. Pasaron `npm run typecheck`, ESLint focalizado, `npm run build` y la prueba E2E focalizada.

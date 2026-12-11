@@ -40,7 +40,8 @@ test("comparte la comparación de dos barrios y la recupera al abrir el enlace",
   await page.goto(link);
   await expect(comparison).toContainText("57,31 dB(A)");
   await expect(comparison).toContainText("54,07 dB(A)");
-  await comparison.getByRole("button", { name: "Quitar Andalucía de la comparación" }).click();
+  await comparison.getByRole("button", { name: "Quitar Andalucía de la comparación" }).press("Enter");
+  await expect(search).toBeFocused();
   await expect(comparison).not.toContainText("Andalucía");
   await search.fill("Parque Norte");
   await page.getByRole("button", { name: "Agregar Parque Norte a la comparación" }).click();
