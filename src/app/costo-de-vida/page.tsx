@@ -21,23 +21,36 @@ export default function CostOfLivingPage() {
           El IPC muestra cuánto cambiaron los precios de la canasta del DANE frente al mismo mes del año anterior. Para comparar cuánto cuesta vivir en dos ciudades, usa precios de arriendo y otros gastos de cada lugar.
         </p>
         <table className="mt-3 w-full max-w-xl text-sm">
-          <caption className="py-2 text-left font-semibold text-emerald-950">Variación anual del IPC · {cityInflation.period}</caption>
+          <caption className="py-2 text-left font-semibold text-emerald-950">Variación anual del IPC por ciudad</caption>
           <thead className="border-b border-stone-300">
-            <tr><th scope="col" className="py-2 text-left">Ciudad</th><th scope="col" className="py-2 text-right">Variación anual</th></tr>
+            <tr>
+              <th scope="col" className="py-2 text-left">Ciudad</th>
+              <th scope="col" className="py-2 text-right">{cityInflation.previousPeriod}</th>
+              <th scope="col" className="py-2 text-right">{cityInflation.period}</th>
+            </tr>
           </thead>
           <tbody className="divide-y divide-stone-200">
-            {cityInflation.cities.map(({ slug, name, annual }) => (
+            {cityInflation.cities.map(({ slug, name, annual, previousAnnual }) => (
               <tr key={slug} id={`ipc-${slug}`} className="scroll-mt-4 target:bg-emerald-50">
                 <th scope="row" className="py-2 text-left font-medium">
                   {cityMapSlugs.has(slug) ? <Link href={`/ciudades/${slug}`} prefetch={false} className="underline underline-offset-4">{name}</Link> : name}
                 </th>
+                <td className="py-2 text-right tabular-nums">{decimal.format(previousAnnual)} %</td>
                 <td className="py-2 text-right tabular-nums">{decimal.format(annual)} %</td>
               </tr>
             ))}
           </tbody>
           <tfoot className="border-t border-stone-300">
-            <tr><th scope="row" className="py-2 text-left font-medium">Otras áreas urbanas (agrupadas)</th><td className="py-2 text-right tabular-nums">{decimal.format(cityInflation.otherUrbanAreas)} %</td></tr>
-            <tr><th scope="row" className="py-2 text-left">Nacional</th><td className="py-2 text-right font-semibold tabular-nums">{decimal.format(cityInflation.national)} %</td></tr>
+            <tr>
+              <th scope="row" className="py-2 text-left font-medium">Otras áreas urbanas (agrupadas)</th>
+              <td className="py-2 text-right tabular-nums">{decimal.format(cityInflation.previousOtherUrbanAreas)} %</td>
+              <td className="py-2 text-right tabular-nums">{decimal.format(cityInflation.otherUrbanAreas)} %</td>
+            </tr>
+            <tr>
+              <th scope="row" className="py-2 text-left">Nacional</th>
+              <td className="py-2 text-right font-semibold tabular-nums">{decimal.format(cityInflation.previousNational)} %</td>
+              <td className="py-2 text-right font-semibold tabular-nums">{decimal.format(cityInflation.national)} %</td>
+            </tr>
           </tfoot>
         </table>
         <a className="mt-2 inline-block text-sm font-medium underline underline-offset-4" href={cityInflation.source}>Anexo oficial del DANE</a>

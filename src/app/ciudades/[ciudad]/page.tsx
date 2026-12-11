@@ -71,6 +71,9 @@ export default async function CityPage({ params }: CityPageProps) {
               `La variación de la ciudad fue ${ipcDecimal.format(Math.abs(nationalGap))} puntos porcentuales ${nationalGap > 0 ? "mayor" : "menor"}.`}
           </p>
           <p className="mt-1 text-sm text-stone-600">El DANE compara los precios de su canasta con los del mismo mes del año anterior.</p>
+          <p className="mt-1 text-sm text-stone-800">
+            En {cityInflation.previousPeriod}, la variación anual en {city.name} fue de <strong className="tabular-nums">{ipcDecimal.format(inflation.previousAnnual)} %</strong>.
+          </p>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-emerald-950">
             <Link href="/costo-de-vida#monthly-budget" prefetch={false} className="underline underline-offset-4">Calcular mi presupuesto</Link>
             <Link href="/costo-de-vida#precios" prefetch={false} className="underline underline-offset-4">Comparar el IPC de otras ciudades</Link>
