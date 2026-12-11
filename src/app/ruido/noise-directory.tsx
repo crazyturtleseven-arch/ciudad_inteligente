@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CopyPageLink } from "@/components/copy-page-link";
 import { normalizeTerritoryName } from "@/config/map";
@@ -51,6 +51,7 @@ function comparisonCsv(rows: NoiseRow[]) {
 }
 
 export function NoiseDirectory() {
+  const searchInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [pageIndex, setPageIndex] = useState(0);
   const params = useSearchParams();
@@ -88,7 +89,10 @@ export function NoiseDirectory() {
                     {readingName(row)}
                   </a>
                   <button type="button" className="text-xs underline" aria-label={"Quitar " + row.name + " de la comparación"}
-                    onClick={() => updateComparison(comparison.filter((item) => rowKey(item) !== rowKey(row)))}>Quitar</button>
+                    onClick={() => {
+                      updateComparison(comparison.filter((item) => rowKey(item) !== rowKey(row)));
+                      searchInput.current?.focus();
+                    }}>Quitar</button>
                 </div>
                 <dl className="mt-2 grid grid-cols-2 gap-2">
                   <div><dt>Día</dt><dd className="font-semibold">{showLevel(row.day)}{row.day > 0 && " dB(A)"}</dd></div>
@@ -114,7 +118,7 @@ export function NoiseDirectory() {
         </section>
       )}
       <label htmlFor="noise-neighborhood" className="block text-sm font-semibold text-emerald-950">Buscar barrio</label>
-      <input id="noise-neighborhood" type="search" value={query} onChange={(event) => {
+      <input ref={searchInput} id="noise-neighborhood" type="search" value={query} onChange={(event) => {
         setQuery(event.target.value);
         setPageIndex(0);
       }}
