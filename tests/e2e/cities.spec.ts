@@ -108,7 +108,13 @@ test("consulta una banda de ruido y comparte el punto con su jornada", async ({ 
   });
   await page.goto("/ciudades/bogota");
   const noisePicker = page.getByRole("button", { name: "Consultar ruido en un punto" });
-  await noisePicker.click();
+  await expect(noisePicker).toBeVisible();
+  await page.getByRole("navigation", { name: "Indicadores de la ciudad" })
+    .getByRole("link", { name: "Ruido por punto" }).press("Enter");
+  await expect(page).toHaveURL(/#mapa-de-ruido$/);
+  await page.keyboard.press("Tab");
+  await expect(noisePicker).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toContainText("Haz clic en el mapa o usa su centro para consultar el ruido.");
   await page.getByRole("button", { name: "Usar centro del mapa" }).focus();
   await page.keyboard.press("Escape");
