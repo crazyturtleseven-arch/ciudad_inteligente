@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
 
+test("abre la consulta por punto de Bogotá desde el filtro de ruido", async ({ page }) => {
+  await page.goto("/ciudades");
+  await page.getByRole("combobox", { name: "Indicador disponible" }).selectOption("noise");
+  await page.getByRole("link", { name: /Bogotá.*Ruido por punto/ }).click();
+  await expect(page).toHaveURL(/\/ciudades\/bogota#mapa-de-ruido$/);
+  await expect(page.locator("#mapa-de-ruido").getByRole("button", { name: "Consultar ruido en un punto" })).toBeVisible();
+});
+
 test("abre los datos municipales de Medellín desde el filtro de seguridad", async ({ page }) => {
   await page.goto("/ciudades");
   await page.getByRole("combobox", { name: "Indicador disponible" }).selectOption("security");

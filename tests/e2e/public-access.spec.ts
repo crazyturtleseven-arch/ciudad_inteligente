@@ -44,6 +44,8 @@ test("el catálogo público explica la cobertura y no afirma licencias pendiente
     .toHaveAttribute("href", "/ciudades/bogota");
   const bogotaNoise = page.getByRole("article", { name: "Mapas estratégicos de ruido de Bogotá" });
   await expect(bogotaNoise).toContainText("2018–2021");
+  await expect(bogotaNoise.getByRole("link", { name: /^Consultar el mapa de ruido de Bogotá/ }))
+    .toHaveAttribute("href", "/ciudades/bogota#mapa-de-ruido");
   await expect(bogotaNoise.getByRole("link", { name: "Licencia CC BY 4.0 de Mapas estratégicos de ruido de Bogotá; abre en una pestaña nueva" })).toBeVisible();
   await expect(page.getByRole("article", { name: "Calidad del aire en Envigado e Itagüí" })
     .getByRole("link", { name: "Abrir fuente de Calidad del aire en Envigado e Itagüí en una pestaña nueva" }))

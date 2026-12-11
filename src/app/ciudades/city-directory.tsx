@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { bogotaNoiseAnchor } from "@/config/noise";
 type DirectoryCity = {
   slug: string;
   name: string;
@@ -24,7 +25,7 @@ function cityDestination(slug: string, indicator: Indicator | "") {
   }
 
   const city = `/ciudades/${slug}`;
-  if (indicator === "noise" && slug !== "bogota") return city + "#local-noise";
+  if (indicator === "noise") return city + (slug === "bogota" ? `#${bogotaNoiseAnchor}` : "#local-noise");
   if (indicator === "air") return city + "#local-air";
   if (indicator === "prices") return city + "#local-prices";
   return city;
