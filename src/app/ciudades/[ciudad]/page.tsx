@@ -46,14 +46,17 @@ export default async function CityPage({ params }: CityPageProps) {
       <Link href="/ciudades" className="text-sm font-semibold text-emerald-950 underline underline-offset-4">Ciudades de Colombia</Link>
       <h1 className="mt-4 font-editorial text-4xl tracking-tight text-emerald-950 sm:text-5xl">Mapa de {city.name}</h1>
       <nav aria-label="Indicadores de la ciudad" className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-emerald-950">
+        {city.slug === "bogota" && <a href="#mapa-de-ruido" className="underline underline-offset-4">Ruido por punto</a>}
         {noise && <a href="#local-noise" className="underline underline-offset-4">Ruido ambiental</a>}
         {inflation && <a href="#local-prices" className="underline underline-offset-4">Precios y presupuesto</a>}
         {air && <a href="#local-air" className="underline underline-offset-4">Calidad del aire</a>}
         <a href="#city-coverage" className="underline underline-offset-4">Datos disponibles</a>
       </nav>
-      <Suspense fallback={<p className="mt-6 h-[55vh] min-h-80 rounded-2xl bg-stone-200 p-4 text-sm">Cargando mapa…</p>}>
-        <CityMapPanel name={city.name} center={city.center} noiseEnabled={city.slug === "bogota"} stationCount={city.slug === "bogota" ? bogotaStations.length : undefined} />
-      </Suspense>
+      <div id={city.slug === "bogota" ? "mapa-de-ruido" : undefined} tabIndex={city.slug === "bogota" ? -1 : undefined} className="scroll-mt-4">
+        <Suspense fallback={<p className="mt-6 h-[55vh] min-h-80 rounded-2xl bg-stone-200 p-4 text-sm">Cargando mapa…</p>}>
+          <CityMapPanel name={city.name} center={city.center} noiseEnabled={city.slug === "bogota"} stationCount={city.slug === "bogota" ? bogotaStations.length : undefined} />
+        </Suspense>
+      </div>
       {noise && (
         <section aria-labelledby="local-noise" className="mt-5 border-t border-stone-300 pt-4">
           <h2 id="local-noise" tabIndex={-1} className="scroll-mt-4 font-editorial text-2xl text-emerald-950">Exposición al ruido en 2022</h2>
