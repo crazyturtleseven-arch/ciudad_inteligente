@@ -65,6 +65,8 @@ Usa `npm run test:smoke -- --reporter=html` para conservar el informe. Las verif
 
 Después de publicar, también puedes ejecutar **Smoke de Vercel** desde **Actions** con el SHA completo publicado. El flujo comprueba la URL pública del proyecto y guarda el informe HTML durante siete días, incluso si hay fallos de la prueba.
 
+El informe adjunta `revision-publicada.json` con la URL final, el estado HTTP y los SHA esperado y observado. Si la portada no incluye el metadato de revisión, el valor observado queda en `null`.
+
 El smoke test también comprueba las cabeceras públicas de seguridad en una página y en la API de territorios.
 
 Las rutas `/robots.txt` y `/sitemap.xml` facilitan el descubrimiento público de las páginas locales y de las fichas de ciudad. Se sirven con caché compartida de 300 segundos en navegador y 86.400 segundos en CDN, sin variables ni consultas de base de datos.

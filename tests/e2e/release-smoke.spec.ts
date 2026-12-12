@@ -2,12 +2,19 @@ import { expect, test, type APIRequestContext, type APIResponse, type TestInfo }
 import { populationMetadata, sourceLicense, type TerritoryCollection } from "../../src/config/map";
 import { additionalCities } from "../../src/config/cities";
 
-test("la versión pública corresponde al commit esperado", { tag: "@release-smoke" }, async ({ page }) => {
+test("la versión pública corresponde al commit esperado", { tag: "@release-smoke" }, async ({ page }, testInfo) => {
   const expected = process.env.SMOKE_EXPECTED_COMMIT?.trim().toLowerCase() ?? "";
   test.skip(!expected, "Define SMOKE_EXPECTED_COMMIT para comprobar la revisión publicada.");
   expect(expected).toMatch(/^[a-f0-9]{40}$/);
-  await page.goto("/");
-  await expect(page.locator('meta[name="build-revision"]')).toHaveAttribute("content", expected);
+  const response = await page.goto("/");
+  const observed = await page.evaluate(() => document.querySelector('meta[name="build-revision"]')?.getAttribute("content") ?? null);
+  await testInfo.attach("revision-publicada.json", {
+    body: JSON.stringify({ url: page.url(), status: response?.status(), expected, observed }, null, 2),
+    contentType: "application/json",
+  });
+  expect(response?.ok(), "La portada debe responder con éxito.").toBe(true);
+  expect(observed, observed === null ? "La portada no publicó el metadato build-revision." :
+    "El commit publicado difiere del esperado.").toBe(expected);
 });
 
 function expectPublicCache(response: APIResponse, revalidates = false, soft = false) {
