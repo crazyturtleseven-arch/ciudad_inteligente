@@ -119,5 +119,46 @@ BEGIN
   END IF;
 END
 $test$;
+-- Escenario controlado: una geometría incluida y tres complementarias publicadas.
+UPDATE ciudad.data_sources SET license_url = 'https://example.com/license' WHERE key = 'fixture';
+INSERT INTO ciudad.territories (city_code, kind, code, name, source_key, geometry, published)
+SELECT '05001', 'comuna', code, 'Complemento de prueba', 'fixture',
+       public.ST_Multi(public.ST_MakeEnvelope(-76, 6, -75, 7, 4326)), true
+FROM (VALUES ('91'), ('92'), ('93')) AS fixture(code);
+
+SET LOCAL ROLE ciudad_reader;
+DO $payload$
+DECLARE
+  before_rows integer;
+  after_rows integer;
+  before_bytes bigint;
+  after_bytes bigint;
+BEGIN
+  WITH candidates AS (
+    SELECT t.kind, t.code, t.geometry
+    FROM ciudad.territories_in_bounds('05001', -76, 6, -75, 7) AS t
+    JOIN ciudad.data_sources AS s ON s.key = t.source_key
+    WHERE t.published AND s.license_url IS NOT NULL
+  ), measurements AS (
+    SELECT 'before' AS scenario, count(*) AS rows,
+           sum(octet_length(public.ST_AsGeoJSON(public.ST_SimplifyPreserveTopology(geometry, 0.00008)))) AS bytes
+    FROM candidates
+    UNION ALL
+    SELECT 'after', count(*),
+           sum(octet_length(public.ST_AsGeoJSON(public.ST_SimplifyPreserveTopology(geometry, 0.00008))))
+    FROM candidates
+    WHERE (kind || ':' || code) <> ALL(ARRAY['comuna:01']::text[])
+  )
+  SELECT max(rows) FILTER (WHERE scenario = 'before'), max(rows) FILTER (WHERE scenario = 'after'),
+         max(bytes) FILTER (WHERE scenario = 'before'), max(bytes) FILTER (WHERE scenario = 'after')
+  INTO before_rows, after_rows, before_bytes, after_bytes
+  FROM measurements;
+
+  IF before_rows <> 4 OR after_rows <> 3 OR after_bytes * 4 IS DISTINCT FROM before_bytes * 3 THEN
+    RAISE EXCEPTION 'Medición inesperada: % a % filas, % a % bytes', before_rows, after_rows, before_bytes, after_bytes;
+  END IF;
+  RAISE NOTICE 'GeoJSON de geometrías, escenario sintético: % a % filas, % a % bytes', before_rows, after_rows, before_bytes, after_bytes;
+END
+$payload$;
 ROLLBACK;
-\echo Permisos, RLS, integridad, índice espacial y versión verificados.
+\echo Permisos, RLS, integridad, índice espacial, versión y volumen de geometría verificados.
