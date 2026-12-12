@@ -67,3 +67,10 @@ jobs:
             -c "SELECT current_setting('transaction_read_only'), current_user, current_setting('statement_timeout')" \
             -c "ROLLBACK")
           test "$settings" = 'on|ciudad_reader|4s'
+      - name: Medir el volumen de las geometrías de referencia
+        env:
+          POSTGIS_CONTAINER: ${{ job.services.postgis.id }}
+        run: |
+          docker cp src/data/population-reference.json "$POSTGIS_CONTAINER:/tmp/ciudad-population-reference.json"
+          docker cp tests/integration/territory-payload.sql "$POSTGIS_CONTAINER:/tmp/ciudad-territory-payload.sql"
+          docker exec "$POSTGIS_CONTAINER" psql -X -U postgres -d ciudad_reference -f /tmp/ciudad-territory-payload.sql

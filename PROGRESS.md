@@ -2,6 +2,8 @@
 
 ## Seguimiento de la publicación
 
+- **Medición con geometrías del mapa.** PostGIS en CI toma los 21 polígonos locales y simula tres complementos con geometrías de distintos tamaños. El registro del job muestra filas, bytes de GeoJSON y tiempo de cada ejecución. La prueba comprueba que se conservan los tres complementos. Los tiempos son orientativos, sin control de calentamiento o latencia de red. **Sigue:** comparar escenarios con distintas proporciones de complementos y medir la consulta completa antes de extrapolar a Neon.
+
 - **Medición del filtro territorial.** La prueba de PostGIS en CI compara un escenario sintético de cuatro geometrías publicadas e iguales en tamaño. Al omitir la que ya trae el mapa, espera tres filas y un 25 % menos de bytes de geometría GeoJSON. El log de PostGIS registra los conteos y bytes. La muestra no mide el cuerpo HTTP, la latencia ni el consumo real de Neon. **Sigue:** repetir con geometrías de tamaños representativos en una base aislada y documentar la diferencia de bytes y tiempos antes de estimar el ahorro operativo.
 
 - **Geometrías de referencia.** La lectura territorial envía las 21 claves incluidas como parámetro. PostgreSQL filtra esas filas antes de simplificar y devolver sus geometrías, manteniendo el límite existente de la consulta y la prioridad de la referencia local. Se comprueban el parámetro, la respuesta pública y el ETag en CI. **Sigue:** medir filas y bytes en una base aislada con una mezcla representativa de geometrías incluidas y complementarias. El ahorro real depende de cuántas coincidencias tenga Neon.
