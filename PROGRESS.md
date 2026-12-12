@@ -2,6 +2,8 @@
 
 ## Seguimiento de la publicación
 
+- **Medición del filtro territorial.** La prueba de PostGIS en CI compara un escenario sintético de cuatro geometrías publicadas e iguales en tamaño. Al omitir la que ya trae el mapa, espera tres filas y un 25 % menos de bytes de geometría GeoJSON. El log de PostGIS registra los conteos y bytes. La muestra no mide el cuerpo HTTP, la latencia ni el consumo real de Neon. **Sigue:** repetir con geometrías de tamaños representativos en una base aislada y documentar la diferencia de bytes y tiempos antes de estimar el ahorro operativo.
+
 - **Geometrías de referencia.** La lectura territorial envía las 21 claves incluidas como parámetro. PostgreSQL filtra esas filas antes de simplificar y devolver sus geometrías, manteniendo el límite existente de la consulta y la prioridad de la referencia local. Se comprueban el parámetro, la respuesta pública y el ETag en CI. **Sigue:** medir filas y bytes en una base aislada con una mezcla representativa de geometrías incluidas y complementarias. El ahorro real depende de cuántas coincidencias tenga Neon.
 
 - **Menos viajes a Neon para el mapa.** La ruta territorial agrupa el inicio de la transacción de solo lectura, el rol y el límite de tiempo en un envío. La consulta espacial sigue parametrizada. Vitest comprueba tres llamadas por lectura en vez de cinco, el ETag y la liberación de la conexión. GitHub Actions comprueba el rol, el modo de solo lectura y el límite de cuatro segundos en PostGIS aislado. El ahorro se mide en llamadas, sin una medición de latencia en producción. **Sigue:** medir el tiempo de la consulta con datos representativos en una base aislada y revisar las geometrías que ya están en el paquete local.
