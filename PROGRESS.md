@@ -2,6 +2,8 @@
 
 ## Seguimiento de la publicación
 
+- **Verificación remota.** Se incorpora el flujo manual `Smoke de Vercel` para ejecutar las pruebas contra la URL pública, identificar el SHA esperado y conservar el informe HTML con las cabeceras por ruta. **Sigue:** una vez integrado y publicado el commit elegido, ejecutar el flujo desde Actions y registrar el enlace de la ejecución. Comparar con los 404 y los TTL observados en el despliegue anterior.
+
 - **Evidencia por ruta.** El smoke de páginas y fichas compara las respuestas sin detenerse ante la primera discrepancia y adjunta el estado HTTP, `Cache-Control` y `X-Vercel-Cache`. La revisión de la URL pública confirmó `max-age=0` en `/` y `/mapa` y encontró HTTP 404 en `/zonas` y `/datos`. El commit público aún no está identificado. Después de publicar el commit elegido, repetir el smoke con ambos parámetros y guardar el informe HTML para comparar estados y caché.
 
 - **Verificación de la versión pública.** La portada de `ciudad-inteligente-mocha.vercel.app` respondió HTTP 200 y `X-Vercel-Cache: HIT`. La prueba de humo focalizada falló porque la respuesta declara `max-age=0` y el criterio es `max-age=300`. El commit desplegado quedó sin identificar.
