@@ -89,6 +89,15 @@ BEGIN
      OR EXISTS (SELECT FROM ciudad.territories_in_bounds('05001', -70, 0, -69, 1)) THEN
     RAISE EXCEPTION 'La consulta espacial devolvió un territorio fuera de cobertura o un borrador';
   END IF;
+  IF EXISTS (
+    SELECT FROM ciudad.territories_in_bounds('05001', -76, 6, -75, 7) AS t
+    WHERE (t.kind || ':' || t.code) <> ALL(ARRAY['comuna:01']::text[])
+  ) OR NOT EXISTS (
+    SELECT FROM ciudad.territories_in_bounds('05001', -76, 6, -75, 7) AS t
+    WHERE (t.kind || ':' || t.code) <> ALL(ARRAY['corregimiento:01']::text[])
+  ) THEN
+    RAISE EXCEPTION 'La exclusión debe coincidir por tipo y código';
+  END IF;
 END
 $test$;
 RESET ROLE;
