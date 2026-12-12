@@ -7,6 +7,18 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgis:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_PASSWORD: local-ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -h 127.0.0.1"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,21 +45,6 @@ jobs:
       - run: npm run test:e2e
         env:
           SMOKE_EXPECTED_COMMIT: ${{ github.sha }}
-
-  postgis:
-    runs-on: ubuntu-latest
-    services:
-      postgis:
-        image: postgis/postgis:17-3.5
-        env:
-          POSTGRES_PASSWORD: local-ci
-        options: >-
-          --health-cmd "pg_isready -U postgres -h 127.0.0.1"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 15
-    steps:
-      - uses: actions/checkout@v4
       - name: Verificar migración y permisos
         env:
           POSTGIS_CONTAINER: ${{ job.services.postgis.id }}
@@ -74,3 +71,11 @@ jobs:
           docker cp src/data/population-reference.json "$POSTGIS_CONTAINER:/tmp/ciudad-population-reference.json"
           docker cp tests/integration/territory-payload.sql "$POSTGIS_CONTAINER:/tmp/ciudad-territory-payload.sql"
           docker exec "$POSTGIS_CONTAINER" psql -X -U postgres -d ciudad_reference -f /tmp/ciudad-territory-payload.sql
+      - name: Verificar y medir la API territorial sobre PostGIS
+        env:
+          POSTGIS_CONTAINER: ${{ job.services.postgis.id }}
+          DATABASE_URL: postgresql://ciudad_ci_reader:local-ci-reader@127.0.0.1:${{ job.services.postgis.ports[5432] }}/ciudad_reference
+        run: |
+          docker cp tests/integration/territory-http.sql "$POSTGIS_CONTAINER:/tmp/ciudad-territory-http.sql"
+          docker exec "$POSTGIS_CONTAINER" psql -X -U postgres -d ciudad_reference -f /tmp/ciudad-territory-http.sql
+          node tests/integration/territory-http.mjs
