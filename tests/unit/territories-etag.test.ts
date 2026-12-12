@@ -6,13 +6,11 @@ afterEach(() => {
   vi.resetModules();
 });
 
-it("revalida con ETag la respuesta territorial que incluye la base de datos", async () => {
-  const queries: string[] = [];
+async function routeWithDatabase(rows: unknown[] = []) {
   const client = {
-    query: vi.fn<(query: string, parameters?: unknown[]) => Promise<{ rows: never[] }>>(async (query) => {
-      queries.push(query);
-      return { rows: [] };
-    }),
+    query: vi.fn<(query: string, parameters?: unknown[]) => Promise<{ rows: unknown[] }>>(
+      async (query) => ({ rows: query.includes("territories_in_bounds") ? rows : [] }),
+    ),
     release: vi.fn(),
   };
   vi.doMock("pg", () => ({
@@ -30,6 +28,11 @@ it("revalida con ETag la respuesta territorial que incluye la base de datos", as
   vi.resetModules();
 
   const { GET } = await import("../../src/app/api/territories/route");
+  return { GET, client };
+}
+
+it("revalida con ETag la referencia cuando la base de datos no agrega territorios", async () => {
+  const { GET, client } = await routeWithDatabase();
   const first = await GET(new Request("http://localhost/api/territories"));
   const etag = first.headers.get("ETag");
 
@@ -48,7 +51,7 @@ it("revalida con ETag la respuesta territorial que incluye la base de datos", as
     "public, max-age=300, s-maxage=86400, stale-while-revalidate=86400",
   );
   expect(await second.text()).toBe("");
-  expect(queries).toEqual([
+  expect(client.query.mock.calls.map(([query]) => query)).toEqual([
     "BEGIN READ ONLY; SET LOCAL ROLE ciudad_reader; SET LOCAL statement_timeout = '4s'",
     expect.stringContaining("territories_in_bounds"),
     "COMMIT",
@@ -67,4 +70,42 @@ it("revalida con ETag la respuesta territorial que incluye la base de datos", as
   expect(local.headers.get("ETag")).toBe(etag);
   expect(local.headers.get("Cache-Control")).toBe("public, max-age=300, s-maxage=86400");
   expect(client.query).toHaveBeenCalledTimes(6);
+});
+
+it("entrega las geometrías complementarias y revalida el JSON combinado", async () => {
+  const geometry = { type: "MultiPolygon", coordinates: [[[[-75.6, 6.2], [-75.5, 6.2], [-75.5, 6.3], [-75.6, 6.2]]]] };
+  const properties = {
+    kind: "barrio",
+    code: "fixture-01",
+    name: "Barrio de prueba",
+    sourceName: "Fuente de prueba",
+    sourceUrl: "https://example.com",
+    licenseUrl: "https://example.com/license",
+    updatedAt: new Date("2026-12-01T00:00:00Z"),
+  };
+  const { GET } = await routeWithDatabase([{ ...properties, geometry }]);
+  const endpoint = "http://localhost/api/territories";
+  vi.stubEnv("DATABASE_URL", "");
+  const local = await GET(new Request(endpoint));
+  const localTag = local.headers.get("ETag") ?? "";
+  expect(localTag).not.toBe("");
+
+  vi.stubEnv("DATABASE_URL", "postgres://reader:reader@localhost/test");
+  const combined = await GET(new Request(endpoint, { headers: { "If-None-Match": localTag } }));
+  expect(combined.status).toBe(200);
+  const combinedTag = combined.headers.get("ETag") ?? "";
+  expect(combinedTag).toMatch(/^W\/"[a-f0-9]{64}"$/);
+  expect(combinedTag).not.toBe(localTag);
+  const reference = await local.json();
+  expect(await combined.json()).toEqual({
+    ...reference,
+    features: [...reference.features, {
+      type: "Feature",
+      geometry,
+      properties: { ...properties, updatedAt: properties.updatedAt.toISOString() },
+    }],
+  });
+  const revalidated = await GET(new Request(endpoint, { headers: { "If-None-Match": combinedTag } }));
+  expect(revalidated.status).toBe(304);
+  expect(await revalidated.text()).toBe("");
 });
