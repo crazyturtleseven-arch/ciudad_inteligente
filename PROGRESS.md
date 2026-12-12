@@ -2,6 +2,8 @@
 
 ## Seguimiento de la publicación
 
+- **Accesos de Costo de vida.** La cabecera enlaza al presupuesto, la tabla del IPC y las referencias de Medellín. Playwright comprueba con Enter el salto al IPC y el foco de destino. Se usan enlaces HTML y la página continúa prerenderizada. **Sigue:** verificar los accesos y el CSV en la URL pública después de publicar el commit elegido. La ejecución de `Smoke de Vercel` y el registro de sus adjuntos siguen pendientes para ese despliegue.
+
 - **Identificación de la versión comprobada.** El smoke guarda el SHA esperado y el observado de la portada junto con su URL y estado HTTP. CI verifica el caso en que ambos coinciden. La prueba focalizada en la URL pública registró HTTP 200, SHA esperado `dee8362f86ecfd6adfa7dc5dbc2aa429ae06d472` y SHA observado `null` porque faltaba el metadato. La prueba falló y conservó ese diagnóstico en el adjunto. **Sigue:** después de publicar, ejecutar `Smoke de Vercel` y conservar `revision-publicada.json` y `cabeceras-de-cache.json` para atribuir los resultados a la versión servida.
 
 - **Verificación remota.** Se incorpora el flujo manual `Smoke de Vercel` para ejecutar las pruebas contra la URL pública, identificar el SHA esperado y conservar el informe HTML con las cabeceras por ruta. **Sigue:** una vez integrado y publicado el commit elegido, ejecutar el flujo desde Actions y registrar el enlace de la ejecución. Comparar con los 404 y los TTL observados en el despliegue anterior.

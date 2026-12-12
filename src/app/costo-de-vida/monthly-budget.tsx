@@ -84,7 +84,7 @@ export function MonthlyBudget() {
 
   return (
     <section aria-labelledby="monthly-budget" className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 sm:p-7">
-      <h2 id="monthly-budget" className="font-editorial text-2xl text-emerald-950">Presupuesto mensual</h2>
+      <h2 id="monthly-budget" tabIndex={-1} className="scroll-mt-4 font-editorial text-2xl text-emerald-950">Presupuesto mensual</h2>
       <p className="mt-1 text-sm text-stone-600">Ingresa valores en pesos colombianos (COP). Los campos vacíos cuentan como cero.</p>
       <label className="mt-4 block max-w-xs text-sm font-medium text-emerald-950">
         Ingreso neto mensual (opcional)

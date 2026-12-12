@@ -23,8 +23,13 @@ export default function CostOfLivingPage() {
       <Link href="/" className="text-sm font-semibold text-emerald-950 underline underline-offset-4">Volver al mapa</Link>
       <h1 className="mt-4 font-editorial text-4xl tracking-tight text-emerald-950 sm:text-5xl">Costo de vida en Colombia</h1>
       <p className="mt-3 max-w-prose text-stone-700">Estima tu presupuesto mensual con tus propios gastos o con los precios que encuentres al buscar vivienda.</p>
+      <nav aria-label="Secciones de costo de vida" className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-emerald-950">
+        <a href="#monthly-budget" className="underline underline-offset-4">Calcular presupuesto</a>
+        <a href="#precios" className="underline underline-offset-4">Comparar el IPC por ciudad</a>
+        <a href="#budget-sources" className="underline underline-offset-4">Ver referencias de Medellín</a>
+      </nav>
       <MonthlyBudget />
-      <section id="precios" aria-labelledby="city-prices" className="mt-8 scroll-mt-4 border-t border-stone-300 pt-5">
+      <section id="precios" tabIndex={-1} aria-labelledby="city-prices" className="mt-8 scroll-mt-4 border-t border-stone-300 pt-5">
         <h2 id="city-prices" className="font-editorial text-2xl text-emerald-950">Cómo cambiaron los precios por ciudad</h2>
         <p className="mt-2 max-w-prose text-sm text-stone-700">
           El IPC muestra cuánto cambiaron los precios de la canasta del DANE frente al mismo mes del año anterior. Para comparar cuánto cuesta vivir en dos ciudades, usa precios de arriendo y otros gastos de cada lugar.
@@ -73,7 +78,7 @@ export default function CostOfLivingPage() {
         <a className="ml-4 mt-2 inline-block text-sm font-medium underline underline-offset-4" href="/costo-de-vida/ipc.csv" download>Descargar tabla del IPC en CSV</a>
       </section>
       <section aria-labelledby="budget-sources" className="mt-8 border-t border-stone-300 pt-5">
-        <h2 id="budget-sources" className="font-editorial text-2xl text-emerald-950">Referencias para tu presupuesto en Medellín</h2>
+        <h2 id="budget-sources" tabIndex={-1} className="scroll-mt-4 font-editorial text-2xl text-emerald-950">Referencias para tu presupuesto en Medellín</h2>
         <ul className="mt-3 space-y-3 text-sm text-stone-700">
           <li>La tarifa de transporte depende del recorrido y de tu perfil Cívica.{" "}
             <a className="underline underline-offset-4" href="https://civica.metrodemedellin.gov.co/que-es-civica/tarifas/">Tarifas del Metro de Medellín</a>.</li>
