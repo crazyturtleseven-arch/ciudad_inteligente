@@ -12,49 +12,37 @@ let referenceEtag: string | undefined;
 const featureKey = ({ properties }: TerritoryFeature) => properties.kind + ":" + properties.code;
 const referenceKeys = populationReference.features.map(featureKey);
 
-function referenceResponse(maxAge: number, sharedMaxAge: number, staleWhileRevalidate = 0) {
-  referenceJson ??= JSON.stringify(populationReference);
-  return new Response(referenceJson, {
-    headers: {
-      "Content-Type": "application/json",
-      "Cache-Control": publicCacheControl(maxAge, sharedMaxAge, staleWhileRevalidate),
-    },
-  });
+function getReferenceJson() {
+  return referenceJson ??= JSON.stringify(populationReference);
 }
 
-function conditionalJsonResponse(data: unknown, request: Request) {
-  const body = JSON.stringify(data);
-  const tag = '"' + createHash("sha256").update(body).digest("hex") + '"';
-  const etag = "W/" + tag;
+function hashTag(body: string) {
+  return '"' + createHash("sha256").update(body).digest("hex") + '"';
+}
+
+function conditionalJsonResponse(body: string, tag: string, request: Request, staleWhileRevalidate = 86_400) {
   const validators = request.headers.get("if-none-match");
   const matches = validators?.trim() === "*" ||
     validators?.split(",").some((value) => value.trim().replace(/^W\//, "") === tag);
   const headers = {
     "Content-Type": "application/json",
-    "Cache-Control": publicCacheControl(300, 86_400, 86_400),
-    ETag: etag,
+    "Cache-Control": publicCacheControl(300, 86_400, staleWhileRevalidate),
+    ETag: "W/" + tag,
   };
   return matches
     ? new Response(null, { status: 304, headers })
     : new Response(body, { headers });
 }
 
+function conditionalReferenceResponse(request: Request, staleWhileRevalidate: number) {
+  const body = getReferenceJson();
+  referenceEtag ??= hashTag(body);
+  return conditionalJsonResponse(body, referenceEtag, request, staleWhileRevalidate);
+}
+
 export async function GET(request: Request) {
   const connection = process.env.DATABASE_URL?.trim();
-  if (!connection) {
-    referenceJson ??= JSON.stringify(populationReference);
-    const tag = referenceEtag ??= '"' + createHash("sha256").update(referenceJson).digest("hex") + '"';
-    const validators = request.headers.get("if-none-match");
-    if (validators?.trim() === "*" || validators?.split(",").some((value) => value.trim().replace(/^W\//, "") === tag)) {
-      return new Response(null, {
-        status: 304,
-        headers: { ETag: "W/" + tag, "Cache-Control": publicCacheControl(300, 86_400) },
-      });
-    }
-    const response = referenceResponse(300, 86_400);
-    response.headers.set("ETag", "W/" + tag);
-    return response;
-  }
+  if (!connection) return conditionalReferenceResponse(request, 0);
 
   let client: PoolClient | undefined;
   let discard = false;
@@ -84,6 +72,7 @@ export async function GET(request: Request) {
       [west, south, east, north, referenceKeys],
     );
     await client.query("COMMIT");
+    if (!rows.length) return conditionalReferenceResponse(request, 86_400);
     const features = new Map(populationReference.features.map((feature) => [featureKey(feature), feature]));
     for (const { geometry, updatedAt, ...properties } of rows) {
       const key = properties.kind + ":" + properties.code;
@@ -94,10 +83,16 @@ export async function GET(request: Request) {
       type: "FeatureCollection",
       features: [...features.values()],
     };
-    return conditionalJsonResponse(result, request);
+    const body = JSON.stringify(result);
+    return conditionalJsonResponse(body, hashTag(body), request);
   } catch {
     discard = true;
-    return referenceResponse(15, 300, 300);
+    return new Response(getReferenceJson(), {
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": publicCacheControl(15, 300, 300),
+      },
+    });
   } finally {
     client?.release(discard);
   }
