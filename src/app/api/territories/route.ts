@@ -10,6 +10,7 @@ let pool: Pool | undefined;
 let referenceJson: string | undefined;
 let referenceEtag: string | undefined;
 const featureKey = ({ properties }: TerritoryFeature) => properties.kind + ":" + properties.code;
+const referenceKeys = populationReference.features.map(featureKey);
 
 function referenceResponse(maxAge: number, sharedMaxAge: number, staleWhileRevalidate = 0) {
   referenceJson ??= JSON.stringify(populationReference);
@@ -78,8 +79,9 @@ export async function GET(request: Request) {
               public.ST_AsGeoJSON(public.ST_SimplifyPreserveTopology(t.geometry, 0.00008))::json AS geometry
        FROM ciudad.territories_in_bounds('05001', $1, $2, $3, $4) AS t
        JOIN ciudad.data_sources AS s ON s.key = t.source_key
-       WHERE t.published AND s.license_url IS NOT NULL`,
-      [west, south, east, north],
+       WHERE t.published AND s.license_url IS NOT NULL
+         AND (t.kind || ':' || t.code) <> ALL($5::text[])`,
+      [west, south, east, north, referenceKeys],
     );
     await client.query("COMMIT");
     const features = new Map(populationReference.features.map((feature) => [featureKey(feature), feature]));

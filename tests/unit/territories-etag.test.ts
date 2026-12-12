@@ -9,7 +9,7 @@ afterEach(() => {
 it("revalida con ETag la respuesta territorial que incluye la base de datos", async () => {
   const queries: string[] = [];
   const client = {
-    query: vi.fn(async (query: string) => {
+    query: vi.fn<(query: string, parameters?: unknown[]) => Promise<{ rows: never[] }>>(async (query) => {
       queries.push(query);
       return { rows: [] };
     }),
@@ -57,4 +57,8 @@ it("revalida con ETag la respuesta territorial que incluye la base de datos", as
     "COMMIT",
   ]);
   expect(client.release.mock.calls).toEqual([[false], [false]]);
+  const [spatialSql, spatialParameters] = client.query.mock.calls[1];
+  expect(spatialSql).toContain("(t.kind || ':' || t.code) <> ALL($5::text[])");
+  expect(spatialParameters?.[4]).toHaveLength(21);
+  expect(spatialParameters?.[4]).toEqual(expect.arrayContaining(["comuna:01", "corregimiento:50"]));
 });
