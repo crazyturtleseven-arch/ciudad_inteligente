@@ -53,7 +53,8 @@ test("el catálogo público explica la cobertura y no afirma licencias pendiente
   await expect(page.getByRole("article", { name: "Exposición urbana al ruido en el Valle de Aburrá" })
     .getByRole("link", { name: "Abrir fuente de Exposición urbana al ruido en el Valle de Aburrá en una pestaña nueva" }))
     .toHaveAttribute("href", /portalarea\.metropol\.gov\.co\/.*Mapa%202022\.pdf$/);
-  await expect(page.getByRole("article", { name: "Variación anual del IPC por ciudad" })).toContainText("noviembre de 2026");
+  await expect(page.getByRole("article", { name: "Variación anual del IPC por ciudad" }))
+    .toContainText("octubre de 2026 y noviembre de 2026");
   await expect(page.getByRole("link", { name: "Descargar CSV de Variación anual del IPC por ciudad" }))
     .toHaveAttribute("href", "/costo-de-vida/ipc.csv");
   await expect(page.getByRole("link", { name: "Descargar CSV de Exposición urbana al ruido en el Valle de Aburrá" }))
