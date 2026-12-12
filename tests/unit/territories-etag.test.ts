@@ -61,4 +61,10 @@ it("revalida con ETag la respuesta territorial que incluye la base de datos", as
   expect(spatialSql).toContain("(t.kind || ':' || t.code) <> ALL($5::text[])");
   expect(spatialParameters?.[4]).toHaveLength(21);
   expect(spatialParameters?.[4]).toEqual(expect.arrayContaining(["comuna:01", "corregimiento:50"]));
+  vi.stubEnv("DATABASE_URL", "");
+  const local = await GET(new Request("http://localhost/api/territories", { headers: { "If-None-Match": etag } }));
+  expect(local.status).toBe(304);
+  expect(local.headers.get("ETag")).toBe(etag);
+  expect(local.headers.get("Cache-Control")).toBe("public, max-age=300, s-maxage=86400");
+  expect(client.query).toHaveBeenCalledTimes(6);
 });
