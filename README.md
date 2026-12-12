@@ -59,6 +59,8 @@ La prueba de humo se ejecuta con `npm run test:smoke` después de `npm run build
 
 La prueba comprueba el TTL del navegador en ambos entornos. Las directivas de caché compartida se verifican en la respuesta local, porque el CDN de Vercel las consume antes de devolver la respuesta al cliente.
 
+Para verificar también la revisión publicada, define `SMOKE_EXPECTED_COMMIT` con el SHA completo que esperas ver. Los builds que reciben `VERCEL_GIT_COMMIT_SHA` incluyen ese valor como metadato en la página. Vercel proporciona la variable en despliegues vinculados a Git con sus variables del sistema habilitadas.
+
 El smoke test también comprueba las cabeceras públicas de seguridad en una página y en la API de territorios.
 
 Las rutas `/robots.txt` y `/sitemap.xml` facilitan el descubrimiento público de las páginas locales y de las fichas de ciudad. Se sirven con caché compartida de 300 segundos en navegador y 86.400 segundos en CDN, sin variables ni consultas de base de datos.

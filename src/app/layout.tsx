@@ -3,9 +3,12 @@ import type { ReactNode } from "react";
 import { projectName } from "../config/project";
 import "./globals.css";
 
+const revision = process.env.VERCEL_GIT_COMMIT_SHA?.trim();
+
 export const metadata: Metadata = {
   title: { default: projectName, template: "%s | " + projectName },
   description: "Explora ciudades y municipios de Colombia con mapas y datos de ruido, seguridad, movilidad y condiciones de vida según la cobertura local.",
+  other: revision && /^[a-f0-9]{40}$/i.test(revision) ? { "build-revision": revision.toLowerCase() } : undefined,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

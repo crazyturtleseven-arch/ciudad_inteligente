@@ -25,10 +25,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+        env:
+          VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
       - run: npm run check:static-routes
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:smoke -- --list
       - run: npm run test:e2e
+        env:
+          SMOKE_EXPECTED_COMMIT: ${{ github.sha }}
 
   postgis:
     runs-on: ubuntu-latest
