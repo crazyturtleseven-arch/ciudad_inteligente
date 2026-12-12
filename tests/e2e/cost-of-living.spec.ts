@@ -85,6 +85,10 @@ test("estima y limpia un presupuesto mensual", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Costo de vida", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Costo de vida en Colombia" })).toBeVisible();
+  const sections = page.getByRole("navigation", { name: "Secciones de costo de vida" });
+  await sections.getByRole("link", { name: "Comparar el IPC por ciudad" }).press("Enter");
+  await expect(page).toHaveURL(/\/costo-de-vida#precios$/);
+  await expect(page.getByRole("region", { name: "Cómo cambiaron los precios por ciudad" })).toBeFocused();
   const ipc = page.getByRole("table", { name: "Variación anual del IPC por ciudad", exact: true });
   await expect(ipc.getByRole("row", { name: /Medellín/ }).getByRole("cell")).toHaveText(["7,11 %", "7,17 %", "+0,06"]);
   await expect(ipc.getByRole("row", { name: "Nacional", exact: false }).getByRole("cell")).toHaveText(["6,30 %", "6,62 %", "+0,32"]);
