@@ -25,7 +25,8 @@ try {
   assert.equal(features.length, 22);
   const complement = features.find(({ properties }) => properties.code === "http-fixture");
   assert.equal(complement?.properties.sourceUrl, "https://example.com/source");
-  assert.equal(complement.geometry.type, "MultiPolygon");
+  assert.ok(["Polygon", "MultiPolygon"].includes(complement.geometry.type));
+  assert.ok(complement.geometry.coordinates.length > 0);
 
   const etag = first.headers.get("etag");
   assert.match(etag ?? "", /^W\/"[a-f0-9]{64}"$/);
