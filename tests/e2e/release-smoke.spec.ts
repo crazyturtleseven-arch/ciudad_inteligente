@@ -1,4 +1,4 @@
-import { expect, test, type APIResponse } from "@playwright/test";
+import { expect, test, type APIRequestContext, type APIResponse, type TestInfo } from "@playwright/test";
 import { populationMetadata, sourceLicense, type TerritoryCollection } from "../../src/config/map";
 import { additionalCities } from "../../src/config/cities";
 
@@ -10,14 +10,38 @@ test("la versión pública corresponde al commit esperado", { tag: "@release-smo
   await expect(page.locator('meta[name="build-revision"]')).toHaveAttribute("content", expected);
 });
 
-function expectPublicCache(response: APIResponse, revalidates = false) {
+function expectPublicCache(response: APIResponse, revalidates = false, soft = false) {
   const headers = response.headers();
   const directives = headers["cache-control"]?.split(",").map((directive) => directive.trim()) ?? [];
-  expect(directives).toContain("max-age=300");
+  const assert = soft ? expect.soft : expect;
+  const route = new URL(response.url()).pathname;
+  assert(directives, `${route} · Cache-Control`).toContain("max-age=300");
   // Vercel consumes shared-cache directives before returning the response.
   if (headers["x-vercel-id"]) return;
-  expect(directives).toContain("s-maxage=86400");
-  if (revalidates) expect(directives).toContain("stale-while-revalidate=86400");
+  assert(directives, `${route} · Cache-Control`).toContain("s-maxage=86400");
+  if (revalidates) assert(directives, `${route} · Cache-Control`).toContain("stale-while-revalidate=86400");
+}
+
+async function checkPageCaches(request: APIRequestContext, paths: string[], testInfo: TestInfo) {
+  const evidence: { path: string; status: number; cacheControl?: string; vercelCache?: string }[] = [];
+  try {
+    for (const path of paths) {
+      const response = await request.get(path);
+      const headers = response.headers();
+      evidence.push({ path, status: response.status(), cacheControl: headers["cache-control"], vercelCache: headers["x-vercel-cache"] });
+      expect.soft(response.ok(), `${path} · HTTP ${response.status()}`).toBe(true);
+      if (response.ok()) expectPublicCache(response, true, true);
+    }
+  } finally {
+    await testInfo.attach("cabeceras-de-cache.json", {
+      body: JSON.stringify({
+        baseUrl: testInfo.project.use.baseURL,
+        expectedCommit: process.env.SMOKE_EXPECTED_COMMIT?.trim() ?? null,
+        routes: evidence,
+      }, null, 2),
+      contentType: "application/json",
+    });
+  }
 }
 
 test("la versión pública conserva las cabeceras de seguridad en páginas y API", { tag: "@release-smoke" }, async ({ request }) => {
@@ -34,21 +58,13 @@ test("la versión pública conserva las cabeceras de seguridad en páginas y API
   }
 });
 
-test("las páginas públicas usan caché larga compatible con el plan gratuito", { tag: "@release-smoke" }, async ({ request }) => {
-  for (const path of ["/", "/mapa", "/zonas", "/comparador", "/seguridad", "/ruido", "/costo-de-vida", "/ciudades", "/datos"]) {
-    const response = await request.get(path);
-    await expect(response).toBeOK();
-    expectPublicCache(response, true);
-  }
+test("las páginas públicas usan caché larga compatible con el plan gratuito", { tag: "@release-smoke" }, async ({ request }, testInfo) => {
+  await checkPageCaches(request, ["/", "/mapa", "/zonas", "/comparador", "/seguridad", "/ruido", "/costo-de-vida", "/ciudades", "/datos"], testInfo);
 });
 
-test("las fichas de ciudad generadas están disponibles y cacheadas", { tag: "@release-smoke" }, async ({ request }) => {
+test("las fichas de ciudad generadas están disponibles y cacheadas", { tag: "@release-smoke" }, async ({ request }, testInfo) => {
   expect(additionalCities.length).toBeGreaterThan(0);
-  for (const { slug } of additionalCities) {
-    const response = await request.get("/ciudades/" + slug);
-    await expect(response, "/ciudades/" + slug).toBeOK();
-    expectPublicCache(response, true);
-  }
+  await checkPageCaches(request, additionalCities.map(({ slug }) => "/ciudades/" + slug), testInfo);
 });
 
 test("los archivos de OpenStreetMap se sirven con caché pública", { tag: "@release-smoke" }, async ({ request }) => {

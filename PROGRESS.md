@@ -2,6 +2,8 @@
 
 ## Seguimiento de la publicación
 
+- **Evidencia por ruta.** El smoke de páginas y fichas compara las respuestas sin detenerse ante la primera discrepancia y adjunta el estado HTTP, `Cache-Control` y `X-Vercel-Cache`. La revisión de la URL pública confirmó `max-age=0` en `/` y `/mapa` y encontró HTTP 404 en `/zonas` y `/datos`. El commit público aún no está identificado. Después de publicar el commit elegido, repetir el smoke con ambos parámetros y guardar el informe HTML para comparar estados y caché.
+
 - **Verificación de la versión pública.** La portada de `ciudad-inteligente-mocha.vercel.app` respondió HTTP 200 y `X-Vercel-Cache: HIT`. La prueba de humo focalizada falló porque la respuesta declara `max-age=0` y el criterio es `max-age=300`. El commit desplegado quedó sin identificar.
 - **Trazabilidad del build.** Si Vercel proporciona `VERCEL_GIT_COMMIT_SHA`, el build publica ese SHA en el metadato `build-revision`. CI valida que coincida con su commit. Después del siguiente despliegue explícito, verificar el commit y las cabeceras con `SMOKE_BASE_URL` y `SMOKE_EXPECTED_COMMIT`. Si el nuevo build confirmado aún responde con `max-age=0`, revisar la configuración de caché en Vercel.
 
