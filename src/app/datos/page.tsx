@@ -4,6 +4,10 @@ import { buildPublicCatalog, type PublicCatalogItem } from "@/lib/public-catalog
 
 export const dynamic = "force-static";
 export const metadata = { title: "Fuentes y conjuntos de datos" };
+const downloads: Partial<Record<PublicCatalogItem["id"], string>> = {
+  "city-ipc": "/costo-de-vida/ipc.csv",
+  "aburra-noise": "/ruido/municipios.csv",
+};
 
 const consultations = {
   population: [{ href: "/comparador", label: "Comparar población" }],
@@ -104,6 +108,10 @@ export default function DataCatalogPage() {
                   <Link key={href} href={href} prefetch={false} aria-label={`${label}: ${dataset.name}`}
                     className="underline underline-offset-4">{label}</Link>
                 ))}
+                {downloads[dataset.id] && (
+                  <a href={downloads[dataset.id]} download aria-label={`Descargar CSV de ${dataset.name}`}
+                    className="underline underline-offset-4">Descargar CSV</a>
+                )}
               </div>
             </article>
           </li>
