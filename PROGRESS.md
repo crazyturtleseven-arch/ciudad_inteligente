@@ -2,6 +2,8 @@
 
 ## Seguimiento de la publicación
 
+- **Volumen por proporción de complementos.** El benchmark de PostGIS usa los 21 polígonos incluidos y escenarios de 0, 3 y 21 complementos simulados. Mide el JSON de cada fila con atributos y geometría, además del tiempo orientativo de la ejecución en SQL. CI comprueba que las filas filtradas sean las complementarias. Los números no incluyen el protocolo de PostgreSQL, la consulta espacial completa, la serialización de la API ni la compresión HTTP. **Sigue:** instrumentar la ruta HTTP con PostGIS aislado para separar esos costos y verificar el impacto de extremo a extremo.
+
 - **Reutilización de la referencia territorial.** Si Neon confirma que no hay geometrías complementarias, la API reutiliza el JSON y el ETag de la referencia incluidos en la instancia. La prueba verifica el mismo ETag con y sin Neon, conserva los TTL de cada modo y confirma que la lectura con Neon sigue ocurriendo. El cambio evita repetir trabajo en Node después de la consulta. **Sigue:** medir con complementos reales o representativos en una base aislada, incluyendo la consulta, la serialización y la respuesta al cliente.
 
 - **Medición con geometrías del mapa.** PostGIS en CI toma los 21 polígonos locales y simula tres complementos con geometrías de distintos tamaños. El registro del job muestra filas, bytes de GeoJSON y tiempo de cada ejecución. La prueba comprueba que se conservan los tres complementos. Los tiempos son orientativos, sin control de calentamiento o latencia de red. **Sigue:** comparar escenarios con distintas proporciones de complementos y medir la consulta completa antes de extrapolar a Neon.
