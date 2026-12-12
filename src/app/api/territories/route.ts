@@ -68,9 +68,9 @@ export async function GET(request: Request) {
       }).on("error", reportIdleError);
     }
     client = await pool.connect();
-    await client.query("BEGIN READ ONLY");
-    await client.query("SET LOCAL ROLE ciudad_reader");
-    await client.query("SET LOCAL statement_timeout = '4s'");
+    // These fixed statements share one simple-query round trip. Keep the
+    // parameterized spatial query separate so its bounds remain bound values.
+    await client.query("BEGIN READ ONLY; SET LOCAL ROLE ciudad_reader; SET LOCAL statement_timeout = '4s'");
     const { west, south, east, north } = medellinBounds;
     const { rows } = await client.query<BoundaryRow>(
       `SELECT t.code, t.name, t.kind, s.name AS "sourceName", s.url AS "sourceUrl",

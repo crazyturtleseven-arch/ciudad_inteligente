@@ -48,5 +48,13 @@ it("revalida con ETag la respuesta territorial que incluye la base de datos", as
     "public, max-age=300, s-maxage=86400, stale-while-revalidate=86400",
   );
   expect(await second.text()).toBe("");
-  expect(queries.filter((query) => query.includes("territories_in_bounds"))).toHaveLength(2);
+  expect(queries).toEqual([
+    "BEGIN READ ONLY; SET LOCAL ROLE ciudad_reader; SET LOCAL statement_timeout = '4s'",
+    expect.stringContaining("territories_in_bounds"),
+    "COMMIT",
+    "BEGIN READ ONLY; SET LOCAL ROLE ciudad_reader; SET LOCAL statement_timeout = '4s'",
+    expect.stringContaining("territories_in_bounds"),
+    "COMMIT",
+  ]);
+  expect(client.release.mock.calls).toEqual([[false], [false]]);
 });

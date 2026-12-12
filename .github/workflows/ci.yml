@@ -58,3 +58,12 @@ jobs:
           docker exec "$POSTGIS_CONTAINER" psql -X -U postgres -d ciudad_reference -f /tmp/ciudad-db/migrate.sql
           docker exec "$POSTGIS_CONTAINER" psql -X -U postgres -d ciudad_reference -f /tmp/ciudad-db/migrate.sql
           docker exec "$POSTGIS_CONTAINER" psql -X -U postgres -d ciudad_reference -f /tmp/ciudad-reference.sql
+      - name: Verificar la preparación agrupada de lectura territorial
+        env:
+          POSTGIS_CONTAINER: ${{ job.services.postgis.id }}
+        run: |
+          settings=$(docker exec "$POSTGIS_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U postgres -d ciudad_reference \
+            -c "BEGIN READ ONLY; SET LOCAL ROLE ciudad_reader; SET LOCAL statement_timeout = '4s'" \
+            -c "SELECT current_setting('transaction_read_only'), current_user, current_setting('statement_timeout')" \
+            -c "ROLLBACK")
+          test "$settings" = 'on|ciudad_reader|4s'
