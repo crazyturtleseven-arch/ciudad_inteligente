@@ -1,5 +1,13 @@
 # Progreso
 
+## Seguimiento de la publicación
+
+- **IPC.** Se actualizó el corte a noviembre de 2026 y se incorporó octubre como referencia. La tabla y el CSV muestran ambas tasas anuales y su diferencia en puntos porcentuales. Las fichas con IPC muestran la referencia nacional y el cambio entre cortes. [PR #86](https://github.com/crazyturtleseven-arch/ciudad_inteligente/pull/86) · [PR #87](https://github.com/crazyturtleseven-arch/ciudad_inteligente/pull/87) · [PR #88](https://github.com/crazyturtleseven-arch/ciudad_inteligente/pull/88) · [PR #89](https://github.com/crazyturtleseven-arch/ciudad_inteligente/pull/89)
+- **Navegación y descargas.** Las fichas incorporan accesos a sus indicadores. El catálogo y el directorio enlazan a la consulta de ruido por punto de Bogotá. El catálogo también ofrece los CSV de IPC y ruido municipal. [PR #90](https://github.com/crazyturtleseven-arch/ciudad_inteligente/pull/90) · [PR #91](https://github.com/crazyturtleseven-arch/ciudad_inteligente/pull/91) · [PR #92](https://github.com/crazyturtleseven-arch/ciudad_inteligente/pull/92) · [PR #93](https://github.com/crazyturtleseven-arch/ciudad_inteligente/pull/93)
+- **Esta entrega.** El catálogo HTML y JSON identifica los dos cortes del IPC desde el mismo conjunto de datos. Vitest comprueba el periodo en el inventario y Playwright lo comprueba en la página pública.
+- **Siguiente paso de F9-01.** Tras la publicación explícita en Vercel, ejecutar la prueba de humo con `SMOKE_BASE_URL` y registrar la URL, el commit publicado, el resultado y las cabeceras de caché. La compilación en CI cubre el modo local. La publicación con los datos incluidos funciona sin credenciales de Neon.
+- **Pendiente de fuentes.** F2-03 y F3-01 siguen sujetos a validar la licencia, clasificación y vigencia de los límites de barrios y veredas. La evidencia y el alcance actual están en [el catálogo de fuentes](docs/DATA_SOURCES.md).
+
 ## 11 de diciembre de 2026
 
 - F9-01: al retirar un barrio de la comparación de ruido, el foco vuelve al buscador. Playwright cubre la retirada con Enter y la selección posterior de otro barrio.

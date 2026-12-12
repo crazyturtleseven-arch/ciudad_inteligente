@@ -85,7 +85,7 @@ export function buildPublicCatalog(): PublicCatalog {
         sourceUrl: cityInflation.source,
         records: cityInflation.cities.length + 2,
         sourceTimestamp: null,
-        sourcePeriod: cityInflation.period,
+        sourcePeriod: `${cityInflation.previousPeriod} y ${cityInflation.period}`,
       },
       {
         id: "aburra-noise",
