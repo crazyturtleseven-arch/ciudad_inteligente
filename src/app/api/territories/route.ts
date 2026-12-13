@@ -68,7 +68,8 @@ export async function GET(request: Request) {
        FROM ciudad.territories_in_bounds('05001', $1, $2, $3, $4) AS t
        JOIN ciudad.data_sources AS s ON s.key = t.source_key
        WHERE t.published AND s.license_url IS NOT NULL
-         AND (t.kind || ':' || t.code) <> ALL($5::text[])`,
+         AND (t.kind || ':' || t.code) <> ALL($5::text[])
+       ORDER BY t.kind, t.code`,
       [west, south, east, north, referenceKeys],
     );
     await client.query("COMMIT");

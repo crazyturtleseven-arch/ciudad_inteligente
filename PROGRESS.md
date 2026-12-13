@@ -2,6 +2,8 @@
 
 ## Seguimiento de la publicación
 
+- **Orden estable en la respuesta territorial.** La consulta final de PostGIS ordena los complementos por tipo y código antes de construir el JSON. La prueba HTTP inserta dos complementos en orden inverso, verifica que aparezcan ordenados después de las 21 zonas incluidas y comprueba la respuesta 304 al repetir la petición. No cambia el límite espacial ni requiere migraciones. **Sigue:** comprobar el ETag y la transferencia del próximo build publicado con `Smoke de Vercel`.
+
 - **Transferencia territorial en Vercel.** El flujo manual adjunta `transferencia-territorial.json` con estado, bytes de cuerpo, compresión, caché y ETag. La consulta directa a la URL pública actual obtuvo HTTP 200, 41.088 bytes gzip, `max-age=15` y `X-Vercel-Cache: MISS`. No había ETag, así que el diagnóstico omitió la petición condicional. El SHA de esa versión sigue sin confirmar. **Sigue:** repetir el flujo tras desplegar el commit elegido y comparar la revisión, los TTL y la respuesta condicional con la medición aislada.
 
 - **Transferencia comprimida de la API territorial.** La prueba HTTP con Next.js y PostGIS aislado lee el cuerpo gzip sin descompresión automática, compara su tamaño con el JSON decodificado y verifica que el 304 sigue sin cuerpo. La [medición anterior](https://github.com/crazyturtleseven-arch/ciudad_inteligente/actions/runs/49016428216) registró 164.501 bytes decodificados para 22 zonas. El nuevo log muestra ambos tamaños. **Sigue:** después de publicar, verificar el SHA y repetir la medición en Vercel, cuya compresión y caché pueden diferir de Next.js en CI.
