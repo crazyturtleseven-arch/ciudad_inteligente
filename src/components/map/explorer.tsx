@@ -73,6 +73,10 @@ export default function Explorer() {
   const territoryStatus = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setStatus("unavailable");
+    }, 15_000);
     fetch("/api/territories", { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error("Cartografía no disponible");
@@ -92,8 +96,12 @@ export default function Explorer() {
         setNoiseNeighborhood(linkedZone ? params.get("barrioRuido") ?? undefined : undefined);
         setStatus("ready");
       })
-      .catch(() => { if (!controller.signal.aborted) setStatus("unavailable"); });
-    return () => controller.abort();
+      .catch(() => { if (!controller.signal.aborted) setStatus("unavailable"); })
+      .finally(() => window.clearTimeout(timeout));
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, [territoryAttempt]);
 
   const visible = useMemo<TerritoryCollection>(() => ({
