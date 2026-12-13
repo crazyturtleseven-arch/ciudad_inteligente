@@ -37,6 +37,9 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
       - id: playwright
         run: npm run test:smoke -- --workers=1 --reporter=list,html
+      - name: Registrar la transferencia de la API territorial
+        if: ${{ !cancelled() && (steps.playwright.outcome == 'success' || steps.playwright.outcome == 'failure') }}
+        run: node tests/integration/territory-transfer.mjs | tee playwright-report/transferencia-territorial.json
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && (steps.playwright.outcome == 'success' || steps.playwright.outcome == 'failure') }}
         with:
