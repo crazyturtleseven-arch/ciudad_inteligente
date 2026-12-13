@@ -7,6 +7,7 @@ import { publicCacheControl } from "@/lib/http-cache";
 type TerritoryFeature = TerritoryCollection["features"][number];
 type BoundaryRow = Omit<TerritoryFeature["properties"], "updatedAt"> & Pick<TerritoryFeature, "geometry"> & { updatedAt: Date | null };
 let pool: Pool | undefined;
+let pendingRead: ReturnType<typeof readTerritorySnapshot> | undefined;
 let referenceJson: string | undefined;
 let referenceEtag: string | undefined;
 const featureKey = ({ properties }: TerritoryFeature) => properties.kind + ":" + properties.code;
@@ -34,16 +35,34 @@ function conditionalJsonResponse(body: string, tag: string, request: Request, st
     : new Response(body, { headers });
 }
 
-function conditionalReferenceResponse(request: Request, staleWhileRevalidate: number) {
+function referenceSnapshot() {
   const body = getReferenceJson();
   referenceEtag ??= hashTag(body);
-  return conditionalJsonResponse(body, referenceEtag, request, staleWhileRevalidate);
+  return { body, tag: referenceEtag };
 }
 
 export async function GET(request: Request) {
   const connection = process.env.DATABASE_URL?.trim();
-  if (!connection) return conditionalReferenceResponse(request, 0);
+  if (!connection) {
+    const { body, tag } = referenceSnapshot();
+    return conditionalJsonResponse(body, tag, request, 0);
+  }
 
+  try {
+    pendingRead ??= readTerritorySnapshot(connection).finally(() => { pendingRead = undefined; });
+    const { body, tag } = await pendingRead;
+    return conditionalJsonResponse(body, tag, request);
+  } catch {
+    return new Response(getReferenceJson(), {
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": publicCacheControl(15, 300, 300),
+      },
+    });
+  }
+}
+
+async function readTerritorySnapshot(connection: string) {
   let client: PoolClient | undefined;
   let discard = false;
   try {
@@ -73,7 +92,7 @@ export async function GET(request: Request) {
       [west, south, east, north, referenceKeys],
     );
     await client.query("COMMIT");
-    if (!rows.length) return conditionalReferenceResponse(request, 86_400);
+    if (!rows.length) return referenceSnapshot();
     const features = new Map(populationReference.features.map((feature) => [featureKey(feature), feature]));
     for (const { geometry, updatedAt, ...properties } of rows) {
       const key = properties.kind + ":" + properties.code;
@@ -85,15 +104,10 @@ export async function GET(request: Request) {
       features: [...features.values()],
     };
     const body = JSON.stringify(result);
-    return conditionalJsonResponse(body, hashTag(body), request);
-  } catch {
+    return { body, tag: hashTag(body) };
+  } catch (error) {
     discard = true;
-    return new Response(getReferenceJson(), {
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": publicCacheControl(15, 300, 300),
-      },
-    });
+    throw error;
   } finally {
     client?.release(discard);
   }

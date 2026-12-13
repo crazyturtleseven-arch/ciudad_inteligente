@@ -109,3 +109,25 @@ it("entrega las geometrías complementarias y revalida el JSON combinado", async
   expect(revalidated.status).toBe(304);
   expect(await revalidated.text()).toBe("");
 });
+
+it("comparte una lectura simultánea y vuelve a consultar después de terminar", async () => {
+  const { GET, client } = await routeWithDatabase();
+  const endpoint = "http://localhost/api/territories";
+  const [first, conditional] = await Promise.all([
+    GET(new Request(endpoint)),
+    GET(new Request(endpoint, { headers: { "If-None-Match": "*" } })),
+  ]);
+  expect(first.status).toBe(200);
+  expect(conditional.status).toBe(304);
+  expect(conditional.headers.get("ETag")).toBe(first.headers.get("ETag"));
+  expect(client.query).toHaveBeenCalledTimes(3);
+
+  client.query.mockRejectedValueOnce(new Error("Conexión de prueba interrumpida"));
+  const fallback = await GET(new Request(endpoint, { headers: { "If-None-Match": "*" } }));
+  expect(fallback.status).toBe(200);
+  expect(fallback.headers.get("Cache-Control")).toBe("public, max-age=15, s-maxage=300, stale-while-revalidate=300");
+  const recovered = await GET(new Request(endpoint));
+  expect(recovered.headers.get("ETag")).toBe(first.headers.get("ETag"));
+  expect(client.query).toHaveBeenCalledTimes(7);
+  expect(client.release.mock.calls).toEqual([[false], [true], [false]]);
+});

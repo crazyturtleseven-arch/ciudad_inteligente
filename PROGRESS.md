@@ -2,6 +2,8 @@
 
 ## Seguimiento de la publicación
 
+- **Consultas simultáneas al mapa.** Las peticiones concurrentes de una misma instancia comparten una lectura a Neon y la preparación del JSON y ETag. Cada petición conserva su propia validación HTTP. Vitest comprueba que dos peticiones concurrentes hacen tres llamadas a PostgreSQL en vez de seis y que una falla permite volver a consultar. La optimización cubre concurrencia dentro de una instancia. **Sigue:** medir si la coincidencia de peticiones es frecuente en Vercel después de verificar el SHA publicado, antes de estimar ahorro operativo.
+
 - **Orden estable en la respuesta territorial.** La consulta final de PostGIS ordena los complementos por tipo y código antes de construir el JSON. La prueba HTTP inserta dos complementos en orden inverso, verifica que aparezcan ordenados después de las 21 zonas incluidas y comprueba la respuesta 304 al repetir la petición. No cambia el límite espacial ni requiere migraciones. **Sigue:** comprobar el ETag y la transferencia del próximo build publicado con `Smoke de Vercel`.
 
 - **Transferencia territorial en Vercel.** El flujo manual adjunta `transferencia-territorial.json` con estado, bytes de cuerpo, compresión, caché y ETag. La consulta directa a la URL pública actual obtuvo HTTP 200, 41.088 bytes gzip, `max-age=15` y `X-Vercel-Cache: MISS`. No había ETag, así que el diagnóstico omitió la petición condicional. El SHA de esa versión sigue sin confirmar. **Sigue:** repetir el flujo tras desplegar el commit elegido y comparar la revisión, los TTL y la respuesta condicional con la medición aislada.
