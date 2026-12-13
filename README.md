@@ -67,6 +67,8 @@ Después de publicar, también puedes ejecutar **Smoke de Vercel** desde **Actio
 
 El informe adjunta `revision-publicada.json` con la URL final, el estado HTTP y los SHA esperado y observado. Si la portada no incluye el metadato de revisión, el valor observado queda en `null`.
 
+El artefacto del flujo incluye también `transferencia-territorial.json`. Registra los bytes de cuerpo tal como se reciben al solicitar gzip y, si la API responde 200 con un ETag, repite la solicitud con ese validador. Las cabeceras HTTP quedan fuera del conteo.
+
 El smoke test también comprueba las cabeceras públicas de seguridad en una página y en la API de territorios.
 
 Las rutas `/robots.txt` y `/sitemap.xml` facilitan el descubrimiento público de las páginas locales y de las fichas de ciudad. Se sirven con caché compartida de 300 segundos en navegador y 86.400 segundos en CDN, sin variables ni consultas de base de datos.

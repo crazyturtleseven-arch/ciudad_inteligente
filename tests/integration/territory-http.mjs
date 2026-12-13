@@ -1,22 +1,13 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { get } from "node:http";
 import { setTimeout } from "node:timers/promises";
 import { gunzipSync } from "node:zlib";
+import { readHttpBody } from "./read-http-body.mjs";
 
 const origin = "http://127.0.0.1:3191";
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3191"], {
   stdio: "inherit",
 });
-
-async function readHttpBody(url, headers) {
-  const response = await new Promise((resolve, reject) => {
-    get(url, { headers, signal: AbortSignal.timeout(10_000) }, resolve).once("error", reject);
-  });
-  const chunks = [];
-  for await (const chunk of response) chunks.push(chunk);
-  return { status: response.statusCode, headers: response.headers, body: Buffer.concat(chunks) };
-}
 
 try {
   const deadline = Date.now() + 30_000;
