@@ -26,8 +26,10 @@ try {
   const body = gunzipSync(first.body);
   assert.ok(first.body.length < body.length, "La compresión debe reducir el cuerpo territorial.");
   const { features } = JSON.parse(body.toString("utf8"));
-  assert.equal(features.length, 22);
-  const complement = features.find(({ properties }) => properties.code === "http-fixture");
+  assert.equal(features.length, 23);
+  const extras = features.slice(-2);
+  assert.deepEqual(extras.map(({ properties }) => properties.code), ["http-fixture-1", "http-fixture-2"]);
+  const [complement] = extras;
   assert.equal(complement?.properties.sourceUrl, "https://example.com/source");
   assert.ok(["Polygon", "MultiPolygon"].includes(complement.geometry.type));
   assert.ok(complement.geometry.coordinates.length > 0);
