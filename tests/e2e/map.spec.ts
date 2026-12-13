@@ -133,6 +133,24 @@ test("muestra el mapa base y el estado vacío en móvil", async ({ page }) => {
   await expect(map.getByRole("button", { name: "Alejar" })).toBeVisible();
 });
 
+test("recupera la ficha enlazada al reintentar una falla de cartografía", async ({ page }) => {
+  let requests = 0;
+  await page.route("/api/territories", (route) => {
+    requests++;
+    return requests === 1 ? route.fulfill({ status: 503 }) : route.fulfill({ json: example });
+  });
+  const { kind, code, name } = example.features[0].properties;
+  await page.goto("/mapa?zona=" + encodeURIComponent(kind + ":" + code));
+  const retry = page.getByRole("button", { name: "Reintentar carga de límites" });
+  await expect(retry).toBeVisible();
+  expect(requests).toBe(1);
+  await retry.press("Enter");
+  await expect(page.getByRole("region", { name: "Ficha territorial" }).getByRole("heading", { name, exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Explorar territorios" }).getByRole("status").first()).toBeFocused();
+  await expect(retry).toHaveCount(0);
+  expect(requests).toBe(2);
+});
+
 test("filtra por nombre y selecciona la ficha desde el polígono y el teclado", async ({ page }) => {
   let amenitiesRequests = 0;
   await page.route("/datos/amenities-osm.json", (route) => {
