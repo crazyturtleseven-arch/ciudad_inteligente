@@ -151,6 +151,24 @@ test("recupera la ficha enlazada al reintentar una falla de cartografía", async
   expect(requests).toBe(2);
 });
 
+test("ofrece reintentar cuando la descarga de límites queda pendiente", async ({ page }) => {
+  await page.clock.install();
+  let requests = 0;
+  await page.route("/api/territories", (route) => {
+    requests++;
+    if (requests > 1) return route.fulfill({ json: example });
+  });
+  await page.goto("/mapa");
+  await expect.poll(() => requests).toBe(1);
+  await page.clock.fastForward(15_000);
+  const retry = page.getByRole("button", { name: "Reintentar carga de límites" });
+  await expect(retry).toBeVisible();
+  expect(requests).toBe(1);
+  await retry.click();
+  await expect(page.getByRole("region", { name: "Cobertura de límites territoriales" })).toBeVisible();
+  expect(requests).toBe(2);
+});
+
 test("filtra por nombre y selecciona la ficha desde el polígono y el teclado", async ({ page }) => {
   let amenitiesRequests = 0;
   await page.route("/datos/amenities-osm.json", (route) => {

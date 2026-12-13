@@ -2,6 +2,8 @@
 
 ## Seguimiento de la publicación
 
+- **Espera acotada para los límites.** El mapa cancela en el navegador la descarga territorial si sigue pendiente después de 15 segundos y muestra el reintento manual. Playwright adelanta el reloj, confirma que no se dispara otro intento automático y recupera la cobertura al reintentar. No cambia el plazo de la consulta en PostgreSQL. **Sigue:** revisar carga y caché en la URL pública con el SHA confirmado después de publicar.
+
 - **Recuperación del mapa tras una falla HTTP.** Cuando falla la descarga de límites, el mapa muestra un botón para reintentar. La prueba de Playwright simula HTTP 503, usa Enter y comprueba que el reintento restaura la ficha del enlace, conserva el foco en el estado y solo hace una petición adicional al activarlo. **Sigue:** tras publicar el commit elegido, verificar la carga normal en el smoke y revisar si la URL pública conserva el TTL y el ETag esperados.
 
 - **Consultas simultáneas al mapa.** Las peticiones concurrentes de una misma instancia comparten una lectura a Neon y la preparación del JSON y ETag. Cada petición conserva su propia validación HTTP. Vitest comprueba que dos peticiones concurrentes hacen tres llamadas a PostgreSQL en vez de seis y que una falla permite volver a consultar. La optimización cubre concurrencia dentro de una instancia. **Sigue:** medir si la coincidencia de peticiones es frecuente en Vercel después de verificar el SHA publicado, antes de estimar ahorro operativo.
