@@ -69,6 +69,8 @@ export default function Explorer() {
   const [kind, setKind] = useState<TerritoryKind>("comuna");
   const [selected, setSelected] = useState<TerritoryCollection["features"][number]>();
   const [noiseNeighborhood, setNoiseNeighborhood] = useState<string>();
+  const [territoryAttempt, setTerritoryAttempt] = useState(0);
+  const territoryStatus = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/territories", { signal: controller.signal })
@@ -92,7 +94,7 @@ export default function Explorer() {
       })
       .catch(() => { if (!controller.signal.aborted) setStatus("unavailable"); });
     return () => controller.abort();
-  }, []);
+  }, [territoryAttempt]);
 
   const visible = useMemo<TerritoryCollection>(() => ({
     ...data,
@@ -210,13 +212,21 @@ export default function Explorer() {
             </button>
           ))}
         </div>
-        <p role="status" className="text-sm text-stone-600">
+        <p ref={territoryStatus} role="status" tabIndex={-1} className="text-sm text-stone-600">
           {status === "loading" ? "Buscando cartografía…" :
             status === "unavailable" ? "La cartografía territorial no está disponible en este momento." :
             data.features.length === 0 ? "Todavía no hay límites territoriales publicados." :
             visible.features.length === 0 ? (query.trim() ? "No hay territorios que coincidan con la búsqueda." : "No hay límites publicados para este tipo de territorio.") :
             visible.features.length === 1 ? "1 territorio" : new Intl.NumberFormat("es-CO").format(visible.features.length) + " territorios"}
         </p>
+        {status === "unavailable" && (
+          <button type="button" className="self-start text-sm font-semibold text-emerald-950 underline underline-offset-4"
+            onClick={() => {
+              territoryStatus.current?.focus();
+              setStatus("loading");
+              setTerritoryAttempt((attempt) => attempt + 1);
+            }}>Reintentar carga de límites</button>
+        )}
         {status === "ready" && (
           <section aria-label="Cobertura de límites territoriales" className="rounded-lg bg-stone-50 p-3 text-sm">
             <h2 className="font-semibold text-emerald-950">Cobertura de límites</h2>
