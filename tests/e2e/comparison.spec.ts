@@ -20,9 +20,11 @@ test("recalcula la tasa de parques cuando cambia el año de población", async (
 
 test("descarga las cifras y fuentes de la selección en CSV", async ({ page }) => {
   await page.goto("/comparador?zona1=01&zona2=02&anio=2018");
+  const csvLink = page.getByRole("link", { name: "Descargar comparación en CSV" });
+  await expect(csvLink).toHaveAttribute("download", "comparacion-medellin-01-02-2018.csv");
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("link", { name: "Descargar comparación en CSV" }).click(),
+    csvLink.click(),
   ]);
   expect(download.suggestedFilename()).toBe("comparacion-medellin-01-02-2018.csv");
   const csv = await readFile(await download.path(), "utf8");

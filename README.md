@@ -33,7 +33,7 @@ El directorio de zonas aplaza la precarga de cada ficha del mapa hasta que se se
 - [Plan y criterios de aceptación](PLAN.md)
 - [Progreso](PROGRESS.md) y [decisiones](DECISIONS.md)
 - [Fuentes de datos](docs/DATA_SOURCES.md)
-- [Arquitectura](docs/ARCHITECTURE.md), [base de datos](docs/DATABASE.md) y [metodología](docs/SCORING_METHODOLOGY.md)
+- [Arquitectura](docs/ARCHITECTURE.md), [base de datos](docs/DATABASE.md), [metodología](docs/SCORING_METHODOLOGY.md) y [manual de operación](docs/OPERATIONS.md)
 - [Limitaciones](docs/KNOWN_ISSUES.md)
 
 ## Verificar la fuente de límites
