@@ -81,6 +81,52 @@ test("compara dos presupuestos sin guardar sus gastos", async ({ page }) => {
   await expect(second).toHaveCount(0);
 });
 
+test("explica y conserva los importes inválidos hasta que se corrijan", async ({ page }) => {
+  await page.goto("/costo-de-vida");
+  const housing = page.getByRole("spinbutton", { name: "Arriendo o cuota de vivienda" });
+  await housing.fill("1.5");
+  await expect(housing).toHaveValue("1.5");
+  await expect(housing).toHaveAttribute("aria-invalid", "true");
+  await expect(housing).toHaveAttribute("aria-describedby", "budget-first-housing-error");
+  await expect(page.getByRole("alert")).toContainText("Corrige los valores marcados");
+  await expect(page.getByRole("link", { name: "Descargar presupuesto en CSV" })).toHaveCount(0);
+
+  await housing.fill("9007199254740992");
+  await expect(housing).toHaveValue("9007199254740992");
+  await expect(housing).toHaveAttribute("aria-invalid", "true");
+
+  await housing.fill("1200");
+  await expect(housing).toHaveAttribute("aria-invalid", "false");
+  await expect(page.getByRole("status")).toContainText("$ 1.200 COP");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+
+  const income = page.getByRole("spinbutton", { name: "Ingreso neto mensual (opcional)" });
+  await income.fill("-1");
+  await expect(income).toHaveValue("-1");
+  await expect(income).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("link", { name: "Descargar presupuesto en CSV" })).toHaveCount(0);
+});
+
+test("calcula y exporta totales grandes sin perder precisión", async ({ page }) => {
+  await page.goto("/costo-de-vida");
+  await page.getByRole("checkbox", { name: "Comparar con otro presupuesto" }).check();
+  const first = page.getByRole("group", { name: "Opción A" });
+  const second = page.getByRole("group", { name: "Opción B" });
+  await first.getByRole("spinbutton", { name: "Arriendo o cuota de vivienda" }).fill("9007199254740991");
+  await first.getByRole("spinbutton", { name: "Alimentación" }).fill("9007199254740991");
+  await second.getByRole("spinbutton", { name: "Arriendo o cuota de vivienda" }).fill("0");
+  await page.getByRole("spinbutton", { name: "Ingreso neto mensual (opcional)" }).fill("9007199254740991");
+
+  await expect(first).toContainText("$ 18.014.398.509.481.982 COP");
+  await expect(first).toContainText("Te faltan $ 9.007.199.254.740.991 COP al mes");
+  await expect(page.locator("p[role='status']")).toContainText("18.014.398.509.481.982 COP menos al mes");
+  await expect(page.getByText("$ 216.172.782.113.783.784 COP", { exact: false })).toBeVisible();
+  const exportLink = page.getByRole("link", { name: "Descargar presupuesto en CSV" });
+  const csv = decodeURIComponent((await exportLink.getAttribute("href"))?.split(",")[1] ?? "");
+  expect(csv).toContain("Total de gastos;18014398509481982;0");
+  expect(csv).toContain("Saldo;-9007199254740991;9007199254740991");
+});
+
 test("estima y limpia un presupuesto mensual", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Costo de vida", exact: true }).click();

@@ -5,13 +5,17 @@ import Link from "next/link";
 import { urbanNoiseExposure } from "@/data/aburra-noise-2022";
 
 const alphabeticalRows = Object.entries(urbanNoiseExposure);
-type Order = "name" | "daytime" | "nighttime";
+type Order = "name" | "daytime-asc" | "daytime-desc" | "nighttime-asc" | "nighttime-desc";
 
 export function MunicipalNoiseTable({ profileSlugs }: { profileSlugs: readonly string[] }) {
   const [order, setOrder] = useState<Order>("name");
-  const rows = order === "name" ? alphabeticalRows : [...alphabeticalRows].sort(([, a], [, b]) =>
-    Number(b[order].replace(",", ".")) - Number(a[order].replace(",", "."))
-  );
+  const rows = order === "name"
+    ? [...alphabeticalRows].sort(([, a], [, b]) => a.name.localeCompare(b.name, "es-CO"))
+    : [...alphabeticalRows].sort(([, a], [, b]) => {
+      const metric = order.startsWith("daytime") ? "daytime" : "nighttime";
+      const difference = Number(a[metric].replace(",", ".")) - Number(b[metric].replace(",", "."));
+      return (order.endsWith("desc") ? -difference : difference) || a.name.localeCompare(b.name, "es-CO");
+    });
 
   return (
     <>
@@ -19,21 +23,33 @@ export function MunicipalNoiseTable({ profileSlugs }: { profileSlugs: readonly s
         Ordenar municipios
         <select
           value={order}
-          onChange={(event) => setOrder(event.target.value as Order)}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (
+              value === "name" || value === "daytime-desc" || value === "daytime-asc"
+              || value === "nighttime-desc" || value === "nighttime-asc"
+            ) {
+              setOrder(value);
+            }
+          }}
           className="ml-2 rounded-md border border-stone-400 bg-white p-2"
         >
-          <option value="name">Nombre</option>
-          <option value="daytime">Mayor exposición de día</option>
-          <option value="nighttime">Mayor exposición de noche</option>
+          <option value="name">Nombre (A–Z)</option>
+          <option value="daytime-desc">Mayor exposición de día</option>
+          <option value="daytime-asc">Menor exposición de día</option>
+          <option value="nighttime-desc">Mayor exposición de noche</option>
+          <option value="nighttime-asc">Menor exposición de noche</option>
         </select>
       </label>
       <table className="mt-3 w-full max-w-2xl text-sm text-stone-800">
         <caption className="pb-2 text-left font-semibold">Población urbana expuesta · 2022</caption>
         <thead className="border-b border-stone-300">
           <tr>
-            <th scope="col" className="py-2 text-left">Municipio</th>
-            <th scope="col" className="py-2 text-right">Día<br />Más de 65 dB(A)</th>
-            <th scope="col" className="py-2 text-right">Noche<br />Más de 55 dB(A)</th>
+            <th scope="col" aria-sort={order === "name" ? "ascending" : undefined} className="py-2 text-left">Municipio</th>
+            <th scope="col" aria-sort={order.startsWith("daytime") ? order.endsWith("desc") ? "descending" : "ascending" : undefined}
+              className="py-2 text-right">Día<br />Más de 65 dB(A)</th>
+            <th scope="col" aria-sort={order.startsWith("nighttime") ? order.endsWith("desc") ? "descending" : "ascending" : undefined}
+              className="py-2 text-right">Noche<br />Más de 55 dB(A)</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-stone-200">

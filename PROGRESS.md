@@ -1,5 +1,17 @@
 # Progreso
 
+## 16 de diciembre de 2026
+
+- **F9-01 — Presupuesto mensual.** La calculadora conserva los valores digitados y valida que cada importe sea un entero no negativo dentro del rango seguro; señala los errores con `aria-invalid` y una descripción asociada, y bloquea la comparación y descarga mientras haya valores inválidos. Los totales, saldos, diferencias anuales y valores exportados usan enteros exactos para evitar pérdida de precisión al sumar varias categorías. Se añadieron pruebas Playwright para decimales, negativos, valores fuera de rango y totales grandes. **Verificación local:** pasó `git diff --check`; smoke de Node para los criterios numéricos, formato de importes grandes y saldos positivo, negativo y cero. **Pendiente:** las pruebas del navegador, ESLint, TypeScript y build no se ejecutaron: `npm ci` contra npmjs falló con `SELF_SIGNED_CERT_IN_CHAIN` y el intento con el mirror interno fue denegado; `node_modules` sigue incompleto. Otra sesión debe instalar desde un registry autorizado con su CA confiable, sin desactivar TLS, y ejecutar las verificaciones.
+
+- **F9-01 — Orden de exposición al ruido.** La tabla del Valle de Aburrá ahora ordena explícitamente los municipios por nombre colombiano o por menor/mayor exposición diurna y nocturna. El encabezado de columna comunica el orden activo mediante `aria-sort`; se añadieron pruebas Playwright para orden diurno ascendente/descendente, orden nocturno ascendente y el estado accesible de la columna activa. Un smoke de Node verificó que los diez registros locales quedan ordenados por ambas medidas en las dos direcciones. **Pendiente:** ejecutar la prueba E2E junto con las de costo de vida, tras instalar las dependencias.
+
+- **Edición parcial de pruebas.** En una llamada `apply_patch` de dos archivos, quedaron aplicadas las pruebas de presupuesto en `tests/e2e/cost-of-living.spec.ts` y las pruebas previas de ruido en `tests/e2e/noise.spec.ts`; el hunk para comprobar las filas nocturnas fue denegado. Tras la autorización posterior del usuario se añadió esa aserción. Ambas pruebas focalizadas siguen pendientes de ejecución.
+
+- **Siguiente paso recomendado.** En otra sesión local, instalar las dependencias bloqueadas por `package-lock.json` mediante un registry autorizado y una CA confiable; ejecutar `npm run typecheck`, `npm run lint` y `npx playwright test tests/e2e/cost-of-living.spec.ts tests/e2e/noise.spec.ts`; corregir cualquier fallo y luego correr la suite completa definida en README. No desactivar la verificación TLS. Registrar aquí los resultados reales antes de integrar o publicar. El intento de commit local en la rama aislada fue denegado por el runtime; los cambios quedan preparados, sin commit ni push. `main` no se modifica; para reintentar el commit se requiere una nueva autorización del usuario.
+
+- **Bloqueo de cartografía.** F2-03 y F3-01 permanecen bloqueadas hasta confirmar vigencia, clasificación institucional y conciliación de códigos de la fuente catastral; esta entrega no incorpora ni publica geometrías nuevas.
+
 ## Seguimiento de la publicación
 
 - **Espera acotada para los límites.** El mapa cancela en el navegador la descarga territorial si sigue pendiente después de 15 segundos y muestra el reintento manual. Playwright adelanta el reloj, confirma que no se dispara otro intento automático y recupera la cobertura al reintentar. No cambia el plazo de la consulta en PostgreSQL. **Sigue:** revisar carga y caché en la URL pública con el SHA confirmado después de publicar.

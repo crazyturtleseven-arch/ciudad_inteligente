@@ -14,6 +14,34 @@ test("descarga la exposición urbana al ruido con sus umbrales", async ({ page, 
   expect(rows).toContain('"Itagüí";2022;22,0;58,3');
 });
 
+test("ordena la exposición municipal en ambas direcciones e identifica la columna", async ({ page }) => {
+  await page.goto("/ruido#municipios");
+  const table = page.getByRole("table", { name: "Población urbana expuesta · 2022" });
+  const order = page.getByLabel("Ordenar municipios");
+  const daytimeHeader = table.getByRole("columnheader", { name: /Día/ });
+  const nighttimeHeader = table.getByRole("columnheader", { name: /Noche/ });
+
+  await expect(table.getByRole("columnheader", { name: "Municipio" })).toHaveAttribute("aria-sort", "ascending");
+  await order.selectOption("daytime-desc");
+  await expect(daytimeHeader).toHaveAttribute("aria-sort", "descending");
+  const daytimeDescending = (await table.locator("tbody tr td:nth-of-type(1)").allTextContents())
+    .map((value) => Number(value.replace("%", "").trim().replace(",", ".")));
+  expect(daytimeDescending).toEqual([...daytimeDescending].sort((a, b) => b - a));
+
+  await order.selectOption("daytime-asc");
+  await expect(daytimeHeader).toHaveAttribute("aria-sort", "ascending");
+  const daytimeAscending = (await table.locator("tbody tr td:nth-of-type(1)").allTextContents())
+    .map((value) => Number(value.replace("%", "").trim().replace(",", ".")));
+  expect(daytimeAscending).toEqual([...daytimeAscending].sort((a, b) => a - b));
+
+  await order.selectOption("nighttime-asc");
+  await expect(nighttimeHeader).toHaveAttribute("aria-sort", "ascending");
+  expect(await daytimeHeader.getAttribute("aria-sort")).toBeNull();
+  const nighttimeAscending = (await table.locator("tbody tr td:nth-of-type(2)").allTextContents())
+    .map((value) => Number(value.replace("%", "").trim().replace(",", ".")));
+  expect(nighttimeAscending).toEqual([...nighttimeAscending].sort((a, b) => a - b));
+});
+
 test("comparte la comparación de dos barrios y la recupera al abrir el enlace", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/ruido");
