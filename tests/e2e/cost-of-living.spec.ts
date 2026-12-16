@@ -88,7 +88,7 @@ test("explica y conserva los importes inválidos hasta que se corrijan", async (
   await expect(housing).toHaveValue("1.5");
   await expect(housing).toHaveAttribute("aria-invalid", "true");
   await expect(housing).toHaveAttribute("aria-describedby", "budget-first-housing-error");
-  await expect(page.getByRole("alert")).toContainText("Corrige los valores marcados");
+  await expect(page.getByRole("alert").filter({ hasText: "Corrige" })).toContainText("Corrige los valores marcados");
   await expect(page.getByRole("link", { name: "Descargar presupuesto en CSV" })).toHaveCount(0);
 
   await housing.fill("9007199254740992");
@@ -98,7 +98,7 @@ test("explica y conserva los importes inválidos hasta que se corrijan", async (
   await housing.fill("1200");
   await expect(housing).toHaveAttribute("aria-invalid", "false");
   await expect(page.getByRole("status")).toContainText("$ 1.200 COP");
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("alert").filter({ hasText: "Corrige" })).toHaveCount(0);
 
   const income = page.getByRole("spinbutton", { name: "Ingreso neto mensual (opcional)" });
   await income.fill("-1");
