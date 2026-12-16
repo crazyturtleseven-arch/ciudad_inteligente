@@ -6,6 +6,13 @@ import { urbanNoiseExposure } from "@/data/aburra-noise-2022";
 
 const alphabeticalRows = Object.entries(urbanNoiseExposure);
 type Order = "name" | "daytime-asc" | "daytime-desc" | "nighttime-asc" | "nighttime-desc";
+const orderLabels: Record<Order, string> = {
+  name: "nombre (A–Z)",
+  "daytime-desc": "mayor exposición de día",
+  "daytime-asc": "menor exposición de día",
+  "nighttime-desc": "mayor exposición de noche",
+  "nighttime-asc": "menor exposición de noche",
+};
 
 export function MunicipalNoiseTable({ profileSlugs }: { profileSlugs: readonly string[] }) {
   const [order, setOrder] = useState<Order>("name");
@@ -41,6 +48,7 @@ export function MunicipalNoiseTable({ profileSlugs }: { profileSlugs: readonly s
           <option value="nighttime-asc">Menor exposición de noche</option>
         </select>
       </label>
+      <p aria-live="polite" className="sr-only">Municipios ordenados por: {orderLabels[order]}.</p>
       <table className="mt-3 w-full max-w-2xl text-sm text-stone-800">
         <caption className="pb-2 text-left font-semibold">Población urbana expuesta · 2022</caption>
         <thead className="border-b border-stone-300">

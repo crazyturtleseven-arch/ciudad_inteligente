@@ -28,6 +28,8 @@ test("ordena la exposición municipal en ambas direcciones e identifica la colum
     .map((value) => Number(value.replace("%", "").trim().replace(",", ".")));
   expect(daytimeDescending).toEqual([...daytimeDescending].sort((a, b) => b - a));
 
+  await expect(page.getByText("Municipios ordenados por:"))
+    .toHaveText("Municipios ordenados por: mayor exposición de día.");
   await order.selectOption("daytime-asc");
   await expect(daytimeHeader).toHaveAttribute("aria-sort", "ascending");
   const daytimeAscending = (await table.locator("tbody tr td:nth-of-type(1)").allTextContents())
