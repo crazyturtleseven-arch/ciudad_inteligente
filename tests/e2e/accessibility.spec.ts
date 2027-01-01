@@ -10,6 +10,12 @@ test("las páginas públicas cumplen la estructura accesible básica", async ({ 
 
   for (const path of paths) {
     await page.goto(path);
+    await page.keyboard.press("Tab");
+    const skipLink = page.getByRole("link", { name: "Saltar al contenido principal" });
+    await expect(skipLink).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#contenido-principal")).toBeFocused();
+
     const report = await page.evaluate(() => {
       const problems: string[] = [];
       if (!document.documentElement.lang.startsWith("es")) problems.push("html sin lang en español");

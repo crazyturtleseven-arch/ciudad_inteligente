@@ -2,6 +2,7 @@
 
 ## 1 de enero de 2027
 
+- **F9-01 — Salto accesible en todas las páginas.** La prueba E2E recorre las rutas públicas y las fichas de ciudad, y activa con Tab y Enter el enlace para saltar al contenido; comprueba tanto el foco inicial como el destino enfocado, no solo la presencia del enlace. **Verificado:** `npm run lint`, `npm run typecheck`, `npm test` (53), `npm run build`, `npm run check:static-routes` (32) y `npx playwright test tests/e2e/accessibility.spec.ts` (1 prueba aprobada). Sin dependencias nuevas ni cambios en el runtime.
 - **F9-01 — Accesibilidad de navegación.** La prueba E2E de estructura pública comprueba que el enlace para saltar al contenido tenga un destino enfocable y que cada landmark `nav` tenga un nombre accesible. **Verificado:** `npm run lint`, `npm run typecheck`, `npm test` (53), `npm run build`, `npm run check:static-routes` (32) y `npx playwright test tests/e2e/accessibility.spec.ts` (1 prueba aprobada). Las dependencias se copiaron de un worktree con el mismo hash de `package-lock.json`, tras comprobar versiones con `npm ls`; no cambiaron los manifests ni el lockfile.
 
 ## 16 de diciembre de 2026
