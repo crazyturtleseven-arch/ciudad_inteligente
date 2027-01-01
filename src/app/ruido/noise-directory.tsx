@@ -144,7 +144,7 @@ export function NoiseDirectory() {
         <nav aria-label="Páginas de resultados de ruido" className="mt-2 flex gap-2 text-sm">
           <button type="button" disabled={pageIndex === 0} aria-controls="noise-results" onClick={() => setPageIndex(pageIndex - 1)}
             className="rounded-md border border-stone-300 px-3 py-2 disabled:text-stone-500">Anterior</button>
-          <span aria-live="polite" className="self-center tabular-nums text-stone-600">Página {pageIndex + 1} de {pageCount}</span>
+          <span role="status" aria-live="polite" className="self-center tabular-nums text-stone-600">Página {pageIndex + 1} de {pageCount}</span>
           <button type="button" disabled={offset + pageSize >= rows.length} aria-controls="noise-results" onClick={() => setPageIndex(pageIndex + 1)}
             className="rounded-md border border-stone-300 px-3 py-2 disabled:text-stone-500">Siguiente</button>
         </nav>
