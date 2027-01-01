@@ -33,8 +33,14 @@ test("recupera la búsqueda y el tipo territorial desde el enlace del mapa", asy
 
 test("encuentra una comuna por su código en el directorio y el mapa", async ({ page }) => {
   await page.goto("/zonas");
-  await page.getByRole("searchbox", { name: "Buscar zona" }).fill("1");
+  const search = page.getByRole("searchbox", { name: "Buscar zona" });
+  await search.fill("1");
   await expect(page.getByRole("status")).toHaveText("1 zona encontrada");
+  await page.getByRole("button", { name: "Limpiar búsqueda de zonas" }).click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  await page.getByText("Comunas (16)", { exact: true }).click();
+  await expect(page.getByRole("link", { name: "Popular", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Popular", exact: true }).click();
   const explorer = page.getByRole("region", { name: "Explorar territorios" });
   await expect(explorer.getByRole("heading", { name: "Popular", exact: true })).toBeVisible();

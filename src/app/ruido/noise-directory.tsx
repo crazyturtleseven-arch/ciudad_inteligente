@@ -119,11 +119,23 @@ export function NoiseDirectory() {
         </section>
       )}
       <label htmlFor="noise-neighborhood" className="block text-sm font-semibold text-emerald-950">Buscar barrio</label>
-      <input ref={searchInput} id="noise-neighborhood" type="search" value={query} onChange={(event) => {
-        setQuery(event.target.value);
-        setPageIndex(0);
-      }}
-        placeholder="Ej. Carlos E. Restrepo" className="mt-2 w-full max-w-md rounded-lg border border-stone-300 px-3 py-2 text-base" />
+      <div className="mt-2 flex max-w-lg items-center gap-2">
+        <input ref={searchInput} id="noise-neighborhood" type="search" value={query} onChange={(event) => {
+          setQuery(event.target.value);
+          setPageIndex(0);
+        }}
+          placeholder="Ej. Carlos E. Restrepo" className="min-w-0 flex-1 rounded-lg border border-stone-300 px-3 py-2 text-base" />
+        {query && (
+          <button type="button" aria-label="Limpiar búsqueda de barrios" onClick={() => {
+            setQuery("");
+            setPageIndex(0);
+            searchInput.current?.focus();
+          }}
+            className="shrink-0 rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium text-emerald-950 hover:bg-stone-50">
+            Limpiar
+          </button>
+        )}
+      </div>
       <p role="status" className="mt-2 text-sm text-stone-600">
         {rows.length === 0 ? "No hay coincidencias en el estudio." : rows.length === 1 ? "1 registro" :
           `Registros ${offset + 1} a ${offset + visibleRows.length} de ${rows.length}`}
