@@ -16,6 +16,16 @@ test("las páginas públicas cumplen la estructura accesible básica", async ({ 
       if (!document.title.trim()) problems.push("sin título");
       if (document.querySelectorAll("main").length !== 1) problems.push("no hay exactamente un main");
       if (document.querySelectorAll("h1").length !== 1) problems.push("no hay exactamente un h1");
+      const skipTarget = document.getElementById("contenido-principal");
+      if (!document.querySelector('a[href="#contenido-principal"]') || !skipTarget?.hasAttribute("tabindex")) {
+        problems.push("enlace de salto sin destino enfocable");
+      }
+      for (const nav of document.querySelectorAll("nav")) {
+        const labelledBy = nav.getAttribute("aria-labelledby");
+        const hasLabel = Boolean(nav.getAttribute("aria-label")?.trim())
+          || Boolean(labelledBy?.split(/\s+/).some((id) => document.getElementById(id)?.textContent?.trim()));
+        if (!hasLabel) problems.push("nav sin nombre accesible");
+      }
       for (const image of document.querySelectorAll("img:not([alt])")) problems.push(`img sin alt: ${image.getAttribute("src")}`);
       const ids = new Set<string>();
       for (const { id } of document.querySelectorAll<HTMLElement>("[id]")) {

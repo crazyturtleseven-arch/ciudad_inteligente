@@ -1,5 +1,9 @@
 # Progreso
 
+## 1 de enero de 2027
+
+- **F9-01 — Accesibilidad de navegación.** La prueba E2E de estructura pública comprueba que el enlace para saltar al contenido tenga un destino enfocable y que cada landmark `nav` tenga un nombre accesible. **Verificado:** `npm run lint`, `npm run typecheck`, `npm test` (53), `npm run build`, `npm run check:static-routes` (32) y `npx playwright test tests/e2e/accessibility.spec.ts` (1 prueba aprobada). Las dependencias se copiaron de un worktree con el mismo hash de `package-lock.json`, tras comprobar versiones con `npm ls`; no cambiaron los manifests ni el lockfile.
+
 ## 16 de diciembre de 2026
 
 - **Estructura accesible y manual de operación (F9-01).** Nueva prueba `tests/e2e/accessibility.spec.ts` recorre las 9 páginas públicas y las fichas de ciudades y comprueba `lang` en español, título, un solo `main` y un solo `h1`, imágenes con `alt`, ids únicos y nombre accesible en enlaces, botones y campos. Pasó sin hallazgos tras corregir dos falsos positivos del propio chequeo (`innerText` en contenido no renderizado y `lang="es-CO"`). No sustituye una auditoría con axe-core, ni revisa contraste ni lector de pantalla: la instalación de `@axe-core/playwright` fue denegada por el runtime, así que **pendiente:** añadirla desde un registry autorizado y ejecutar una auditoría con axe en las rutas públicas. Se creó `docs/OPERATIONS.md` (verificación, publicación y smoke, actualización de datos, seguridad, plan gratuito) enlazado desde el README. Se endureció `comparison.spec.ts` (espera el atributo `download` antes del clic) tras una falla intermitente en corrida completa. **Verificado:** lint, typecheck, `npm test` (53), build, `check:static-routes` (32) y E2E con Edge. **Pendiente de F9-01:** push por el usuario, CI, `Smoke de Vercel` con el SHA publicado, medición del plan gratuito en Vercel, auditoría con axe y revisión manual con lector de pantalla.
