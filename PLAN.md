@@ -67,7 +67,7 @@ Estados permitidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEA
 | F8-00 | Convocatoria autenticada y bitácora de ingesta territorial | F2-02 | COMPLETADO | Probar invocación, carrera, idempotencia y registro de errores. Solo guarda borradores. |
 | F8-01 | Consulta local de la bitácora de GeoMedellín | F8-00 | COMPLETADO | Consultar historial con el rol de ingesta mediante CLI. La exploración pública no requiere cuenta. |
 | F8-02 | Programador externo y activación de tareas | F8-00 | PENDIENTE | Configurar frecuencia, política de reintentos y seguimiento de cuotas en el entorno aprobado. |
-| F9-01 | Accesibilidad, seguridad, carga, regresión y despliegue | F3–F8 para capacidades incluidas | EN PROGRESO | CI verde, prueba de humo en entorno de despliegue, manual de operación y verificación del plan gratuito; la prueba E2E confirma que los destinos del menú principal del mapa no se precargan hasta seleccionarlos. [Cobertura verificada en `6665733`](https://github.com/crazyturtleseven-arch/ciudad_inteligente/commit/6665733e98750d2130da9f75f8f647878243d9f3). |
+| F9-01 | Accesibilidad, seguridad, carga, regresión y despliegue | F3–F8 para capacidades incluidas | EN PROGRESO | CI verde, prueba de humo en entorno de despliegue, manual de operación y verificación del plan gratuito; la prueba E2E confirma que los destinos del menú principal del mapa no se precargan hasta seleccionarlos. [Cobertura verificada en `6665733`](https://github.com/crazyturtleseven-arch/ciudad_inteligente/commit/6665733e98750d2130da9f75f8f647878243d9f3). La limpieza de las búsquedas de zonas y barrios debe conservar el foco, reiniciar el listado/primera página y quedar cubierta por Playwright; **COMPLETADO** en `ce0dbd1`. |
 
 ## Entregas de datos por ciudad
 
