@@ -102,7 +102,6 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("aplaza la precarga de destinos públicos hasta que se elige una ruta", async ({ page }) => {
-  const destinations = new Set(["/zonas", "/comparador", "/seguridad", "/datos"]);
   const prefetched = new Set<string>();
   page.on("request", (request) => {
     if (request.headers()["next-router-prefetch"] === "1") {
@@ -112,6 +111,9 @@ test("aplaza la precarga de destinos públicos hasta que se elige una ruta", asy
 
   await page.goto("/mapa");
   const navigation = page.getByRole("navigation", { name: "Navegación principal" });
+  const destinations = new Set(await navigation.getByRole("link").evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href")).filter((href): href is string => href !== null),
+  ));
   const dataLink = navigation.getByRole("link", { name: "Fuentes y datos" });
   await expect(dataLink).toHaveAttribute("href", "/datos");
   await page.waitForLoadState("networkidle");
