@@ -225,4 +225,8 @@ test("encuentra el ruido diurno y nocturno de un barrio con su fuente", async ({
   await expect(page.getByRole("row", { name: /Parque Norte/ }).getByRole("cell")).toHaveText(["Sin dato", "Sin dato"]);
   await search.fill("zzz");
   await expect(page.getByRole("status")).toHaveText("No hay coincidencias en el estudio.");
+  await page.getByRole("button", { name: "Limpiar búsqueda de barrios" }).click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  await expect(page.getByRole("status")).toHaveText("Registros 1 a 20 de 270");
 });
