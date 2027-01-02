@@ -80,6 +80,29 @@ test("comparte la comparación de dos barrios y la recupera al abrir el enlace",
   await expect(difference.getByText("Sin datos suficientes", { exact: true })).toHaveCount(2);
 });
 
+test("muestra y enfoca un enlace de respaldo cuando falla la copia", async ({ page }) => {
+  await page.goto("/ruido");
+  const search = page.getByRole("searchbox", { name: "Buscar barrio" });
+  await search.fill("Andalucía");
+  await page.getByRole("button", { name: "Agregar Andalucía a la comparación" }).click();
+  await search.fill("Ocho de Marzo");
+  await page.getByRole("button", { name: "Agregar Ocho de Marzo a la comparación" }).click();
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error("clipboard unavailable")) },
+    });
+  });
+
+  const comparison = page.getByRole("region", { name: "Comparación de ruido" });
+  await comparison.getByRole("button", { name: "Copiar enlace de la comparación de ruido" }).click();
+  await expect(comparison.getByText("No se pudo copiar automáticamente.", { exact: false })).toBeVisible();
+  const fallback = comparison.getByRole("textbox", { name: "Selecciona y copia este enlace" });
+  await expect(fallback).toBeFocused();
+  await expect(fallback).toHaveValue(/barrio1=Andaluc%C3%ADa%3A30.*barrio2=Ocho\+de\+Marzo%3A\d+/);
+});
+
 test("recupera el barrio de ruido desde el enlace y lo limpia al cambiar de comuna", async ({ page }) => {
   await page.goto("/mapa?zona=comuna%3A09");
   const selector = page.getByLabel("Barrio de la Comuna 9");
