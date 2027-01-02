@@ -85,7 +85,9 @@ test("busca ciudades y departamentos sin necesidad de tildes", async ({ page }) 
   await expect(page.getByRole("link", { name: /Bogotá/ })).toBeVisible();
   await search.fill("sin coincidencias");
   await expect(page.getByRole("status")).toContainText("No encontramos ciudades");
-  await search.clear();
+  await page.getByRole("button", { name: "Limpiar búsqueda de ciudades" }).click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
   await expect(page.getByRole("link", { name: /Pereira/ })).toBeVisible();
 });
 
