@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { bogotaNoiseAnchor } from "@/config/noise";
 type DirectoryCity = {
   slug: string;
@@ -36,6 +36,7 @@ function normalize(text: string) {
 }
 
 export function CityDirectory({ cities }: { cities: DirectoryCity[] }) {
+  const searchInput = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const [indicator, setIndicator] = useState<Indicator | "">("");
   const query = normalize(search);
@@ -47,15 +48,30 @@ export function CityDirectory({ cities }: { cities: DirectoryCity[] }) {
 
   return (
     <div className="mt-6 space-y-6">
-      <label className="block max-w-md text-sm font-semibold text-emerald-950">
-        Buscar ciudad o departamento
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          className="mt-2 block w-full rounded-lg border border-stone-400 bg-white px-3 py-2 text-base"
-        />
-      </label>
+      <div className="max-w-md">
+        <label htmlFor="city-directory-search" className="block text-sm font-semibold text-emerald-950">
+          Buscar ciudad o departamento
+        </label>
+        <div className="mt-2 flex items-center gap-2">
+          <input
+            ref={searchInput}
+            id="city-directory-search"
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            className="min-w-0 flex-1 rounded-lg border border-stone-400 bg-white px-3 py-2 text-base"
+          />
+          {search && (
+            <button type="button" aria-label="Limpiar búsqueda de ciudades" onClick={() => {
+              setSearch("");
+              searchInput.current?.focus();
+            }}
+              className="shrink-0 rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium text-emerald-950 hover:bg-stone-50">
+              Limpiar
+            </button>
+          )}
+        </div>
+      </div>
       <label className="block max-w-md text-sm font-semibold text-emerald-950">
         Indicador disponible
         <select value={indicator} onChange={(event) => setIndicator(event.target.value as Indicator | "")}
