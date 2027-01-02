@@ -77,7 +77,12 @@ test("anuncia la alternativa cuando no se puede copiar el enlace", async ({ page
     "No se pudo copiar automáticamente. Puedes seleccionar y copiar el enlace que aparece a continuación.",
     { exact: true },
   )).toBeVisible();
-  await expect(page.getByLabel("Selecciona y copia este enlace.")).toHaveValue(/\/comparador\?/);
+  const fallback = page.getByLabel("Selecciona y copia este enlace", { exact: true });
+  await expect(fallback).toHaveValue(/\/comparador\?/);
+  await expect(fallback).toBeFocused();
+  const selectedText = await fallback.evaluate((input: HTMLInputElement) =>
+    input.value.slice(input.selectionStart ?? 0, input.selectionEnd ?? 0));
+  expect(selectedText).toBe(await fallback.inputValue());
 });
 
 test("compara dos zonas verificadas de forma pública y cambia el año", async ({ page }) => {
